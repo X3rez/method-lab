@@ -1,0 +1,110 @@
+import type { MethodContent } from '@/core/types'
+
+const unchanged = 'Strings can never be changed, so the original stays as it was.'
+
+export const stringContent = {
+  length: {
+    what: 'A property that tells you how long the text is.',
+    problem: 'You need to measure text, for example to enforce a limit.',
+    useWhen: ['Checking a minimum or maximum length', 'Checking for empty text'],
+    avoidWhen: ['You count visible characters in text with emoji: many count as two or more'],
+    returns: 'A whole number.',
+    mutation: 'Reading it changes nothing.',
+    example: {
+      caption: 'Check a password length',
+      code: 'const password = "sunrise";\n\nconsole.log(password.length >= 8);',
+      output: ['false'],
+    },
+    alternatives: [],
+    gotcha: '`"👋".length` is 2, because JavaScript counts UTF-16 units.',
+  },
+  toUpperCase: {
+    what: 'Returns the text with every letter in uppercase.',
+    problem: 'Text arrives in mixed case and you need it uniform.',
+    useWhen: ['Formatting codes such as country or product codes', 'Comparing text while ignoring case'],
+    avoidWhen: ['It is only a visual style: use CSS text-transform'],
+    returns: 'A new string.',
+    mutation: unchanged,
+    example: {
+      caption: 'Normalize a country code',
+      code: 'const code = "cr";\n\nconsole.log(code.toUpperCase());',
+      output: ['"CR"'],
+    },
+    alternatives: [{ methodId: 'string.toLowerCase', note: 'does the opposite' }],
+  },
+  trim: {
+    what: 'Removes spaces and line breaks from both ends of the text.',
+    problem: 'People often type or paste extra spaces by accident.',
+    useWhen: ['Cleaning form input before saving or comparing it'],
+    avoidWhen: ['You need to remove spaces between words: use `replaceAll()`'],
+    returns: 'A new string.',
+    mutation: unchanged,
+    example: {
+      caption: 'Clean up an email address',
+      code: 'const typed = "  ada@example.com ";\n\nconsole.log(typed.trim());',
+      output: ['"ada@example.com"'],
+    },
+    alternatives: [{ methodId: 'string.replaceAll', note: 'can also replace text in the middle' }],
+  },
+  includes: {
+    what: 'Tells you whether the text contains some other text.',
+    problem: 'You need a yes or no answer about a piece of text.',
+    useWhen: ['Simple search boxes', 'Checking for a keyword'],
+    avoidWhen: ['You need to match a pattern: use a regular expression'],
+    returns: '`true` or `false`.',
+    mutation: unchanged,
+    example: {
+      caption: 'Look for a word in a title',
+      code: 'const title = "Learning JavaScript";\n\nconsole.log(title.includes("Script"));',
+      output: ['true'],
+    },
+    alternatives: [
+      { methodId: 'string.startsWith', note: 'checks only the beginning' },
+      { methodId: 'string.indexOf', note: 'returns the position' },
+    ],
+    gotcha: 'Uppercase and lowercase letters are different here.',
+  },
+  slice: {
+    what: 'Copies part of the text, from one position to another.',
+    problem: 'You need only a section of a longer text.',
+    useWhen: ['Shortening text for a preview', 'Taking the last characters with a negative start'],
+    avoidWhen: ['The parts are divided by a character: use `split()`'],
+    returns: 'A new string. The character at the end position is not included.',
+    mutation: unchanged,
+    example: {
+      caption: 'Show the last four card digits',
+      code: 'const card = "4000123456789010";\n\nconsole.log(card.slice(-4));',
+      output: ['"9010"'],
+    },
+    alternatives: [{ methodId: 'string.split', note: 'divides text at a separator' }],
+  },
+  replaceAll: {
+    what: 'Replaces every match of some text with other text.',
+    problem: 'The same piece of text appears many times and must change.',
+    useWhen: ['Changing a separator everywhere', 'Filling a repeated placeholder'],
+    avoidWhen: ['Only the first match should change: use `replace()`'],
+    returns: 'A new string.',
+    mutation: unchanged,
+    example: {
+      caption: 'Turn a title into a file name',
+      code: 'const title = "my summer trip";\n\nconsole.log(title.replaceAll(" ", "-"));',
+      output: ['"my-summer-trip"'],
+    },
+    alternatives: [{ methodId: 'string.replace', note: 'changes only the first match' }],
+  },
+  split: {
+    what: 'Divides text into an array of smaller texts.',
+    problem: 'One string holds several values and you need them separately.',
+    useWhen: ['Reading comma-separated values', 'Getting the words of a sentence'],
+    avoidWhen: ['You parse real CSV files: quoted commas need a CSV parser'],
+    returns: 'A new array of strings.',
+    mutation: unchanged,
+    example: {
+      caption: 'Read a list of tags',
+      code: 'const tags = "css,html,js";\n\nconsole.log(tags.split(","));',
+      output: ['["css", "html", "js"]'],
+    },
+    alternatives: [{ methodId: 'string.slice', note: 'cuts at positions instead of separators' }],
+    gotcha: 'Splitting by `""` breaks some emoji into pieces.',
+  },
+} satisfies Record<string, MethodContent>

@@ -1,0 +1,81 @@
+import { useRef, type ReactNode } from 'react'
+import { Prose } from '@/components/Prose'
+import { CodeBlock } from '@/components/editor/CodeBlock'
+import type { CodeExample, LanguageDefinition, MethodDefinition } from '@/core/types'
+import { enter, useGSAP } from '@/design/motion'
+import { displayName } from '@/features/explorer/Behavior'
+
+interface ExplanationProps {
+  method: MethodDefinition
+  language: LanguageDefinition
+  onSelect: (methodId: string) => void
+}
+
+export function Explanation({ method, language, onSelect }: ExplanationProps) {
+  const root = useRef<HTMLElement>(null)
+  const { content } = method
+
+  useGSAP(() => enter(root.current), { scope: root, dependencies: [method.id] })
+
+  return (
+    <section ref={root} aria-label={`About ${displayName(method)}`} className="space-y-5 p-5 max-md:p-4">
+      <Topic title="What problem does it solve?"><Prose>{content.problem}</Prose></Topic>
+      <Topic title="When to use it"><Points items={content.useWhen} /></Topic>
+      <Topic title="When to avoid it"><Points items={content.avoidWhen} /></Topic>
+      <Topic title="What it returns"><Prose>{content.returns}</Prose></Topic>
+      <Topic title="Does it change the original?"><Prose>{content.mutation}</Prose></Topic>
+      {content.gotcha && (
+        <Topic title="Watch out"><p className="border-l-2 border-edge pl-3"><Prose>{content.gotcha}</Prose></p></Topic>
+      )}
+      <Example example={content.example} />
+      {content.alternatives.length > 0 && (
+        <Topic title="Alternatives">
+          <ul className="space-y-1">
+            {content.alternatives.map(({ methodId, note }) => {
+              const other = language.methods.find(({ id }) => id === methodId)
+              return other && (
+                <li key={methodId}>
+                  <button type="button" onClick={() => onSelect(methodId)} className="font-mono text-ink underline decoration-edge underline-offset-4 hover:decoration-accent max-md:py-2">
+                    {displayName(other)}
+                  </button>{' '}<Prose>{note}</Prose>
+                  {other.typeId !== method.typeId && `. Opens ${language.types.find(({ id }) => id === other.typeId)?.label} with an example`}
+                </li>
+              )
+            })}
+          </ul>
+        </Topic>
+      )}
+    </section>
+  )
+}
+
+export function Example({ example }: { example: CodeExample }) {
+  return (
+    <Topic title="Practical example">
+      <p className="mb-2">{example.caption}</p>
+      <div className="rounded-sm border bg-panel">
+        <CodeBlock code={example.code} className="p-3 text-sm leading-5" />
+        <pre aria-label="Output" className="border-t px-3 py-2 font-mono text-sm break-words whitespace-pre-wrap text-ink">{example.output.join('\n')}</pre>
+      </div>
+    </Topic>
+  )
+}
+
+function Topic({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="max-w-[65ch] text-sm text-muted">
+      <h2 className="mb-1 font-medium text-ink">{title}</h2>
+      {children}
+    </div>
+  )
+}
+
+function Points({ items }: { items: string[] }) {
+  return (
+    <ul className="space-y-1">
+      {items.map((item) => (
+        <li key={item} className="relative pl-3.5 before:absolute before:top-2.5 before:left-0 before:h-px before:w-1.5 before:bg-edge"><Prose>{item}</Prose></li>
+      ))}
+    </ul>
+  )
+}
