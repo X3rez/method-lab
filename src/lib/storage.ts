@@ -21,11 +21,11 @@ export function save(key: string, value: unknown) {
   }
 }
 
-/** Forgets everything except favorites. */
+/** Forgets settings and open work, and keeps favorites and solved challenges. */
 export function clearSaved() {
   try {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(PREFIX) && !key.endsWith(':favorites')) localStorage.removeItem(key)
+      if (key.startsWith(PREFIX) && !/:(favorites|challenges)$/.test(key)) localStorage.removeItem(key)
     }
   } catch {
     // Storage is blocked, so there is nothing saved either.

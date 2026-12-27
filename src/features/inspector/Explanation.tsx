@@ -4,16 +4,20 @@ import { CodeBlock } from '@/components/editor/CodeBlock'
 import type { CodeExample, LanguageDefinition, MethodDefinition } from '@/core/types'
 import { enter, useGSAP } from '@/design/motion'
 import { displayName } from '@/features/explorer/Behavior'
+import { comparable } from '@/features/shell/route'
 
 interface ExplanationProps {
   method: MethodDefinition
   language: LanguageDefinition
   onSelect: (methodId: string) => void
+  onCompare: (a: string, b: string) => void
 }
 
-export function Explanation({ method, language, onSelect }: ExplanationProps) {
+export function Explanation({ method, language, onSelect, onCompare }: ExplanationProps) {
   const root = useRef<HTMLElement>(null)
   const { content } = method
+  const all = comparable(language)
+  const pairs = all.includes(method) ? all.filter(({ typeId }) => typeId === method.typeId) : []
 
   useGSAP(() => enter(root.current), { scope: root, dependencies: [method.id] })
 
@@ -39,6 +43,14 @@ export function Explanation({ method, language, onSelect }: ExplanationProps) {
                     {displayName(other)}
                   </button>{' '}<Prose>{note}</Prose>
                   {other.typeId !== method.typeId && `. Opens ${language.types.find(({ id }) => id === other.typeId)?.label} with an example`}
+                  {pairs.some(({ id }) => id === methodId) && (
+                    <>
+                      {'. '}
+                      <button type="button" onClick={() => onCompare(method.id, methodId)} className="underline decoration-edge underline-offset-4 hover:text-ink hover:decoration-accent max-md:py-2">
+                        Compare<span className="sr-only"> with {displayName(other)}</span>
+                      </button>
+                    </>
+                  )}
                 </li>
               )
             })}

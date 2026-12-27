@@ -1,0 +1,28 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`comparisons > show the difference they describe 1`] = `
+[
+  "array.map → [20, 40, 60], 3 calls | array.forEach → undefined, 3 calls",
+  "array.filter → [20, 30, 40], 4 calls | array.find → 20, 2 calls",
+  "array.slice → [20, 30] | array.splice → [20, 30], original [10, 40]",
+  "array.find → "book", 2 calls | array.findIndex → 1, 2 calls",
+  "array.some → true, 1 calls | array.every → false, 3 calls",
+  "array.sort → [4, 30, 100], original [4, 30, 100], 2 calls | array.toSorted → [4, 30, 100], 3 calls",
+  "array.push → 3, original [1, 2, 3] | array.concat → [1, 2, 3]",
+  "array.map → ["TO BE", "OR NOT"], 2 calls | array.flatMap → ["to be", "to be", "or not", "or not"], 2 calls",
+  "array.map → [20, 40, 60, 80], 4 calls | array.filter → [30, 40], 4 calls",
+  "array.includes → true | array.indexOf → 1",
+  "array.pop → "third", original ["first", "second"] | array.shift → "first", original ["second", "third"]",
+  "array.push → 3, original ["second", "third", "new"] | array.unshift → 3, original ["new", "second", "third"]",
+  "array.splice → [20], original [10, 99, 30] | array.toSpliced → [10, 99, 30]",
+  "array.reverse → ["c", "b", "a"], original ["c", "b", "a"] | array.toReversed → ["c", "b", "a"]",
+  "string.replace → "2026/01-15" | string.replaceAll → "2026/01/15"",
+  "string.slice → "Script" | string.substring → "JavaScript"",
+  "string.at → "o" | string.charAt → """,
+  "string.parseInt → 42 | string.parseFloat → 42.5",
+  "object.keys → ["theme", "volume"] | object.entries → [["theme", "dark"], ["volume", 8]]",
+  "object.freeze → { theme: "dark", volume: 8 } | object.seal → { theme: "dark", volume: 8 }",
+  "number.floor → -5 | number.trunc → -4",
+  "number.round → 5 | number.toFixed → "4.57"",
+]
+`;

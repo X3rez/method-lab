@@ -1,0 +1,315 @@
+import type { ArgumentChoices, ChallengeDefinition } from '@/core/types'
+
+const call = (preset: string, slots?: Record<string, string>): ArgumentChoices => ({ callback: { preset, slots } })
+const compare = (operator: string, amount: string) => call('compare-number', { operator, amount })
+const property = (key: string, operator: string, value: string) => call('property', { key, operator, value })
+
+/**
+ * Small problems with one best method. The test suite runs every option: the
+ * answer must produce what is asked, and any other option that does too is listed there.
+ */
+export const challenges: ChallengeDefinition[] = [
+  {
+    id: 'cart-total', title: 'Total of a cart',
+    prompt: 'You have the products in a shopping cart. Get what they cost together.',
+    source: '[{ name: "Lamp", price: 12 }, { name: "Desk", price: 30 }]', wants: { returned: '42' },
+    answerId: 'array.reduce', args: call('add-property', { key: 'price' }),
+    why: 'You start with many elements and need one value. `reduce()` carries a running total from one element to the next.',
+    others: {
+      'array.map': { note: 'It returns one result per element, so you get a list of prices and still have to add them.', args: call('pick', { key: 'price' }) },
+      'array.forEach': { note: 'It visits every product, but it always returns `undefined`.' },
+      'array.filter': { note: 'It chooses which products to keep. It never combines them.', args: property('price', '>', '20') },
+    },
+  },
+  {
+    id: 'in-stock', title: 'Products in stock',
+    prompt: 'Show only the products that can be bought right now.',
+    source: '[{ name: "Lamp", stock: 4 }, { name: "Desk", stock: 0 }, { name: "Chair", stock: 7 }]',
+    wants: { returned: '[{ name: "Lamp", stock: 4 }, { name: "Chair", stock: 7 }]' },
+    answerId: 'array.filter', args: property('stock', '>', '0'),
+    why: 'You want fewer elements, unchanged. `filter()` returns a new array with every element that passes the test.',
+    others: {
+      'array.find': { note: 'It stops at the first match, so you lose the other products.', args: property('stock', '>', '0') },
+      'array.some': { note: 'It only tells you whether any product is in stock.', args: property('stock', '>', '0') },
+      'array.map': { note: 'It always returns as many elements as it received, so nothing is left out.', args: call('pick', { key: 'stock' }) },
+    },
+  },
+  {
+    id: 'user-by-id', title: 'One user by id',
+    prompt: 'You know the id 2. Get that user, ready to read their name.',
+    source: '[{ id: 1, name: "Ada" }, { id: 2, name: "Linus" }, { id: 3, name: "Grace" }]',
+    wants: { returned: '{ id: 2, name: "Linus" }' },
+    answerId: 'array.find', args: property('id', '===', '2'),
+    why: 'Ids are unique, so there is one match. `find()` returns the element itself and stops looking.',
+    others: {
+      'array.filter': { note: 'It returns an array even for a single match, so you would still have to take the user out of it.', args: property('id', '===', '2') },
+      'array.findIndex': { note: 'It returns the position of the user, not the user.', args: property('id', '===', '2') },
+      'array.includes': { note: 'It compares whole elements with a value. It cannot look inside each object for an id.', args: { value: '2' } },
+    },
+  },
+  {
+    id: 'double-prices', title: 'Double every price',
+    prompt: 'Make a list with each price doubled, and keep the old list.',
+    source: '[10, 20, 50]', wants: { returned: '[20, 40, 100]' },
+    answerId: 'array.map', args: call('arithmetic', { operator: '*', amount: '2' }),
+    why: 'Every element becomes a new one, in the same order. That is what `map()` does.',
+    others: {
+      'array.forEach': { note: 'It runs the calculation, but the results are lost because it returns `undefined`.', args: call('log-calculation', { operator: '*', amount: '2' }) },
+      'array.filter': { note: 'It uses the callback only to decide what to keep. It cannot change an element.', args: compare('>', '10') },
+      'array.fill': { note: 'It writes the same value in every position, and it changes the old list.', args: { value: '20' } },
+    },
+  },
+  {
+    id: 'any-overdrawn', title: 'Is any account below zero?',
+    prompt: 'These are account balances. Find out whether at least one is negative.',
+    source: '[12, 5, -3, 8]', wants: { returned: 'true' },
+    answerId: 'array.some', args: compare('<', '0'),
+    why: 'The question is yes or no, and one match is enough. `some()` returns `true` as soon as it finds one.',
+    others: {
+      'array.every': { note: 'It asks whether all balances are negative.', args: compare('<', '0') },
+      'array.find': { note: 'It returns the balance, not yes or no. A balance of 0 would even look like “no”.', args: compare('<', '0') },
+      'array.filter': { note: 'It returns a list, and even an empty list counts as true in an `if`.', args: compare('<', '0') },
+    },
+  },
+  {
+    id: 'all-adults', title: 'Can the whole group enter?',
+    prompt: 'Entry is only for groups where everyone is 18 or older.',
+    source: '[18, 25, 16]', wants: { returned: 'false' },
+    answerId: 'array.every', args: compare('>=', '18'),
+    why: 'The condition has to hold for everyone. `every()` returns `false` at the first person who does not meet it.',
+    others: {
+      'array.some': { note: 'It says yes when a single person is old enough.', args: compare('>=', '18') },
+      'array.filter': { note: 'It returns the adults. You would still have to compare how many there are.', args: compare('>=', '18') },
+      'array.includes': { note: 'It looks for one exact value. It cannot test a condition such as “18 or older”.', args: { value: '18' } },
+    },
+  },
+  {
+    id: 'undo', title: 'Undo the last action',
+    prompt: 'Take the latest action off the history, and get it back so you can reverse it.',
+    source: '["type", "bold", "paste"]', wants: { returned: '"paste"', original: '["type", "bold"]' },
+    answerId: 'array.pop',
+    why: '`pop()` does both at once: it removes the last element from the array and returns it.',
+    others: {
+      'array.at': { note: 'It reads the last action but leaves it in the history.', args: { index: '-1' } },
+      'array.shift': { note: 'It removes the first element, so you would undo the oldest action.' },
+      'array.slice': { note: 'It copies the last action into a new array. The history stays the same.', args: { start: '-1', end: false } },
+    },
+  },
+  {
+    id: 'sorted-copy', title: 'Scores in order',
+    prompt: 'Show the scores from low to high. Other parts of the app still need the original order.',
+    source: '[30, 4, 100]', wants: { returned: '[4, 30, 100]' },
+    answerId: 'array.toSorted', args: { compare: { preset: 'numeric' } },
+    why: '`toSorted()` returns a sorted copy, so the original order survives.',
+    others: {
+      'array.sort': { note: 'The result looks right, but it also rearranges the original array.', args: { compare: { preset: 'numeric' } } },
+      'array.toReversed': { note: 'It turns the order around without comparing anything.' },
+      'array.filter': { note: 'It can leave elements out, but it never moves them.', args: compare('>', '0') },
+    },
+  },
+  {
+    id: 'position-in-line', title: 'Place in the queue',
+    prompt: 'Find the position of "Linus" in the queue, counting from 0.',
+    source: '["Ada", "Linus", "Grace"]', wants: { returned: '1' },
+    answerId: 'array.indexOf', args: { value: '"Linus"' },
+    why: 'You know the exact value and need its position. `indexOf()` takes the value directly.',
+    others: {
+      'array.findIndex': { note: 'It is meant for conditions. For an exact value, `indexOf()` says the same without a callback.', args: call('equals', { operator: '===', value: '"Linus"' }) },
+      'array.includes': { note: 'It tells you that the name is there, but not where.', args: { value: '"Linus"' } },
+      'array.at': { note: 'It works the other way round: you give a position and get the element.', args: { index: '1' } },
+    },
+  },
+  {
+    id: 'flatten-pages', title: 'One list from many pages',
+    prompt: 'Results arrived in pages. Put them all in a single list.',
+    source: '[[1, 2], [3], [4, 5]]', wants: { returned: '[1, 2, 3, 4, 5]' },
+    answerId: 'array.flat', args: { depth: '1' },
+    why: '`flat()` takes the elements out of the inner arrays and puts them in one new array.',
+    others: {
+      'array.join': { note: 'It joins too, but the result is text, not an array.', args: { separator: '","' } },
+      'array.concat': { note: 'It adds more elements after the existing ones. The pages that were already inside stay nested.', args: { values: '[6]' } },
+      'array.toReversed': { note: 'It changes the order of the pages, which stay nested.' },
+    },
+  },
+  {
+    id: 'readable-list', title: 'Colors in a sentence',
+    prompt: 'Turn the list into text with a comma and a space between the colors.',
+    source: '["red", "green", "blue"]', wants: { returned: '"red, green, blue"' },
+    answerId: 'array.join', args: { separator: '", "' },
+    why: '`join()` turns an array into text and puts the separator only between elements.',
+    others: {
+      'array.concat': { note: 'It joins arrays with arrays, and always returns an array.', args: { values: '", "' } },
+      'array.map': { note: 'It returns an array. The colors would still be separate.', args: call('uppercase') },
+      'array.reduce': { note: 'It can build text, but you would have to handle the commas yourself.', args: call('join-text') },
+    },
+  },
+  {
+    id: 'people-by-team', title: 'People by team',
+    prompt: 'Arrange the people by team, so each team name leads to its members.',
+    source: '[{ name: "Ada", team: "blue" }, { name: "Linus", team: "red" }, { name: "Grace", team: "blue" }]',
+    wants: { returned: '{ blue: [{ name: "Ada", team: "blue" }, { name: "Grace", team: "blue" }], red: [{ name: "Linus", team: "red" }] }' },
+    answerId: 'array.groupBy', args: call('group-property', { key: 'team' }),
+    why: '`Object.groupBy()` returns an object with one array per group, and finds the groups by itself.',
+    others: {
+      'array.filter': { note: 'It gives you one team. You would need to know every team and repeat it for each.', args: property('team', '===', '"blue"') },
+      'array.map': { note: 'It lists the team of each person, without grouping anyone.', args: call('pick', { key: 'team' }) },
+      'array.find': { note: 'It returns only the first person of a team.', args: property('team', '===', '"blue"') },
+    },
+  },
+  {
+    id: 'missing-day', title: 'The missing day',
+    prompt: 'Someone forgot Tuesday. Put it in its place in this same array.',
+    source: '["Mon", "Wed", "Thu"]', wants: { original: '["Mon", "Tue", "Wed", "Thu"]' },
+    answerId: 'array.splice', args: { start: '1', deleteCount: '0', items: '"Tue"' },
+    why: '`splice()` can insert at any position of the array it is called on. A delete count of 0 removes nothing.',
+    others: {
+      'array.push': { note: 'It always adds at the end, after Thursday.', args: { values: '"Tue"' } },
+      'array.with': { note: 'It replaces an element, so Wednesday disappears. It also returns a copy instead of changing this array.', args: { index: '1', value: '"Tue"' } },
+      'array.toSpliced': { note: 'It inserts in the right place, but in a copy. This array stays the same.', args: { start: '1', deleteCount: '0', items: '"Tue"' } },
+    },
+  },
+  {
+    id: 'fix-one-score', title: 'Correct one score',
+    prompt: 'The second score should be 60. Return a corrected list without touching the original.',
+    source: '[50, 6, 70]', wants: { returned: '[50, 60, 70]' },
+    answerId: 'array.with', args: { index: '1', value: '60' },
+    why: '`with()` returns a copy with one position replaced.',
+    others: {
+      'array.splice': { note: 'It edits the original, and returns the element it removed.', args: { start: '1', deleteCount: '1', items: '60' } },
+      'array.fill': { note: 'It can overwrite that position, but in the original array.', args: { value: '60', start: '1', end: '2' } },
+      'array.map': { note: 'It treats every score the same way, so correcting only one takes extra logic.', args: call('arithmetic', { operator: '*', amount: '10' }) },
+    },
+  },
+  {
+    id: 'clean-email', title: 'Clean up an email',
+    prompt: 'Someone typed spaces before and after their email. Remove them.',
+    source: '"  ada@mail.com  "', wants: { returned: '"ada@mail.com"' },
+    answerId: 'string.trim',
+    why: '`trim()` removes the spaces at both ends, however many there are.',
+    others: {
+      'string.trimStart': { note: 'It cleans only the beginning. The spaces at the end stay.' },
+      'string.replace': { note: 'It replaces only the first space it finds.', args: { search: '" "', replacement: '""' } },
+      'string.slice': { note: 'It cuts at fixed positions, and you do not know how many spaces people type.', args: { start: '1', end: '-1' } },
+    },
+  },
+  {
+    id: 'date-format', title: 'Slashes in a date',
+    prompt: 'Change the date so it uses slashes instead of dashes.',
+    source: '"2026-01-15"', wants: { returned: '"2026/01/15"' },
+    answerId: 'string.replaceAll', args: { search: '"-"', replacement: '"/"' },
+    why: 'There are two dashes. `replaceAll()` changes every match.',
+    others: {
+      'string.replace': { note: 'With text to look for, it changes only the first dash.', args: { search: '"-"', replacement: '"/"' } },
+      'string.split': { note: 'It cuts the date into an array. You would still have to join it.', args: { separator: '"-"' } },
+      'string.padEnd': { note: 'It adds characters at the end. It does not change existing ones.', args: { targetLength: '12', padString: '"/"' } },
+    },
+  },
+  {
+    id: 'initials', title: 'Start of a word',
+    prompt: 'Get the first four letters of the word.',
+    source: '"JavaScript"', wants: { returned: '"Java"' },
+    answerId: 'string.slice', args: { start: '0', end: '4' },
+    why: '`slice()` copies the text between two positions and stops before the second.',
+    others: {
+      'string.at': { note: 'It returns a single character.', args: { index: '0' } },
+      'string.startsWith': { note: 'It tells you whether the text begins with something you already know.', args: { search: '"Java"' } },
+      'string.split': { note: 'It cuts where a separator appears, not at a position.', args: { separator: '"S"' } },
+    },
+  },
+  {
+    id: 'tags', title: 'A list of tags',
+    prompt: 'The tags arrived as one text. Turn them into an array.',
+    source: '"red,green,blue"', wants: { returned: '["red", "green", "blue"]' },
+    answerId: 'string.split', args: { separator: '","' },
+    why: '`split()` cuts the text at every separator and returns the pieces in an array.',
+    others: {
+      'string.from': { note: 'It returns an array, but with one element per character.' },
+      'string.slice': { note: 'It copies one section, and the result is still text.', args: { start: '0', end: '3' } },
+      'string.replaceAll': { note: 'It can change the commas, but the result is still a single text.', args: { search: '","', replacement: '" "' } },
+    },
+  },
+  {
+    id: 'order-number', title: 'Order number',
+    prompt: 'Order numbers always have three digits. Fill up this one with zeros.',
+    source: '"7"', wants: { returned: '"007"' },
+    answerId: 'string.padStart', args: { targetLength: '3', padString: '"0"' },
+    why: '`padStart()` adds characters at the beginning until the text has the length you ask for.',
+    others: {
+      'string.padEnd': { note: 'It adds the zeros at the end, which turns 7 into 700.', args: { targetLength: '3', padString: '"0"' } },
+      'string.repeat': { note: 'It repeats the text itself.', args: { count: '3' } },
+      'string.replace': { note: 'It works for this number, but “42” would also need a different number of zeros.', args: { search: '"7"', replacement: '"007"' } },
+    },
+  },
+  {
+    id: 'is-png', title: 'Is it a PNG?',
+    prompt: 'Check whether the name of the file has the .png extension.',
+    source: '"photo.png"', wants: { returned: 'true' },
+    answerId: 'string.endsWith', args: { search: '".png"' },
+    why: 'An extension is always at the end, and that is the only place `endsWith()` looks.',
+    others: {
+      'string.includes': { note: 'It is right for this name, but it would also accept “photo.png.zip”.', args: { search: '".png"' } },
+      'string.startsWith': { note: 'It looks at the beginning of the name.', args: { search: '".png"' } },
+      'string.indexOf': { note: 'It returns a position, not yes or no.', args: { search: '".png"' } },
+    },
+  },
+  {
+    id: 'weight', title: 'A number with a unit',
+    prompt: 'Get the weight as a number, so you can calculate with it.',
+    source: '"42.5kg"', wants: { returned: '42.5' },
+    answerId: 'string.parseFloat',
+    why: '`Number.parseFloat()` reads the number at the start, keeps its decimals and ignores the rest.',
+    others: {
+      'string.parseInt': { note: 'It stops at the decimal point.' },
+      'string.slice': { note: 'It looks right, but it is still text: adding 1 would give “42.51”.', args: { start: '0', end: '4' } },
+      'string.replace': { note: 'It removes the unit, but the result is still text.', args: { search: '"kg"', replacement: '""' } },
+    },
+  },
+  {
+    id: 'show-settings', title: 'Names and values',
+    prompt: 'You want to show each setting with its value. Get both in a list you can loop over.',
+    source: '{ theme: "dark", volume: 8 }', wants: { returned: '[["theme", "dark"], ["volume", 8]]' },
+    answerId: 'object.entries',
+    why: '`Object.entries()` returns one pair per property, with its name and its value.',
+    others: {
+      'object.keys': { note: 'It returns only the names.' },
+      'object.values': { note: 'It returns only the values, so you no longer know which setting they belong to.' },
+      'object.hasOwn': { note: 'It checks a single property, and answers yes or no.', args: { name: '"theme"' } },
+    },
+  },
+  {
+    id: 'has-discount', title: 'Does it have a discount?',
+    prompt: 'Find out whether the product has a discount property, even if its value is 0.',
+    source: '{ price: 20, discount: 0 }', wants: { returned: 'true' },
+    answerId: 'object.hasOwn', args: { name: '"discount"' },
+    why: '`Object.hasOwn()` checks that the property exists. Its value does not matter, so 0 is no problem.',
+    others: {
+      'object.values': { note: 'It returns 20 and 0, without saying which one is the discount.' },
+      'object.keys': { note: 'It lists the names. You would still have to search that list.' },
+      'object.entries': { note: 'It returns every pair, and you would still have to search them.' },
+    },
+  },
+  {
+    id: 'show-price', title: 'A price with cents',
+    prompt: 'Show the price as text with exactly two decimals.',
+    source: '19.5', wants: { returned: '"19.50"' },
+    answerId: 'number.toFixed', args: { digits: '2' },
+    why: '`toFixed()` returns text with the number of decimals you ask for, and adds zeros if needed.',
+    others: {
+      'number.toPrecision': { note: 'It counts all digits, not only decimals. With 119.5 you would get “119.5”.', args: { precision: '4' } },
+      'number.round': { note: 'It returns the nearest whole number.' },
+      'number.toString': { note: 'It converts to text, but never adds the missing zero.', args: { radix: false } },
+    },
+  },
+  {
+    id: 'boxes', title: 'How many boxes?',
+    prompt: 'The order fills 7.2 boxes. How many boxes do you need to pack everything?',
+    source: '7.2', wants: { returned: '8' },
+    answerId: 'number.ceil',
+    why: 'Whatever does not fit needs one more box. `Math.ceil()` always rounds up.',
+    others: {
+      'number.round': { note: 'It goes to the nearest whole number, so part of the order stays out.' },
+      'number.floor': { note: 'It always rounds down.' },
+      'number.trunc': { note: 'It drops the decimals, and with them the last box.' },
+    },
+  },
+]

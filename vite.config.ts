@@ -10,7 +10,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         // Libraries change less often than the app, so returning visitors keep them cached.
-        codeSplitting: { groups: [{ name: 'libraries', test: /node_modules[\\/](react|react-dom|scheduler|gsap|@gsap)[\\/]/ }] },
+        codeSplitting: { groups: [{ name: 'libraries', test: /node_modules[\\/](react|react-dom|scheduler|gsap|@gsap|@lezer)[\\/]/ }] },
       },
     },
   },

@@ -4,6 +4,11 @@ import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
 export const Select = Primitive.Root
+export const SelectGroup = Primitive.Group
+
+export function SelectLabel(props: ComponentProps<typeof Primitive.Label>) {
+  return <Primitive.Label className="px-2 pt-2 pb-1 text-xs text-muted" {...props} />
+}
 
 export function SelectTrigger({ className, ...props }: ComponentProps<typeof Primitive.Trigger>) {
   return (

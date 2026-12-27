@@ -16,6 +16,8 @@ interface SearchDialogProps {
   language: LanguageDefinition
   library: Library
   onSelect: (methodId: string) => void
+  /** Runs after the dialog closed on a choice, to move the focus there. */
+  onPicked: () => void
 }
 
 /** Defined once, so React only calls it when the dialog appears. */
@@ -23,7 +25,7 @@ const enterOnce = (element: HTMLDivElement | null) => {
   if (element) enter(element, { time: duration.fast })
 }
 
-export function SearchDialog({ open, onOpenChange, language, library, onSelect }: SearchDialogProps) {
+export function SearchDialog({ open, onOpenChange, language, library, onSelect, onPicked }: SearchDialogProps) {
   const picked = useRef(false)
   const close = () => onOpenChange(false)
 
@@ -39,7 +41,7 @@ export function SearchDialog({ open, onOpenChange, language, library, onSelect }
           onCloseAutoFocus={(event) => {
             if (!picked.current) return
             event.preventDefault()
-            document.getElementById('method-title')?.focus({ preventScroll: true })
+            onPicked()
           }}
         >
           <Dialog.Title className="sr-only">Search methods</Dialog.Title>

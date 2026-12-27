@@ -1,7 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { displayName } from '@/features/explorer/Behavior'
-import { addressOf } from './session'
-import type { PlaygroundState } from './state'
 
 export function readAddress(): string {
   try {
@@ -11,10 +8,8 @@ export function readAddress(): string {
   }
 }
 
-/** Keeps the URL and page title on the open method, so links and the back button work. */
-export function useAddress(state: PlaygroundState, onOpen: (target: string) => void) {
-  const address = addressOf(state)
-  const title = state.method ? displayName(state.method) : state.language.types.find(({ id }) => id === state.typeId)?.label
+/** Keeps the URL and page title on what is open, so links and the back button work. */
+export function useAddress(address: string, title: string, onOpen: (address: string) => void) {
   const isFirst = useRef(true)
   const latest = useRef({ onOpen, address })
 

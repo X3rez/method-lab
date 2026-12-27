@@ -37,12 +37,12 @@ export function MethodStage({ state, method, prepared, onChangeArguments, onLoad
   }, { scope: root, dependencies: [method.id] })
 
   return (
-    <section ref={root} id="stage" data-enter aria-labelledby="method-title" inert={!state.parsed.ok} className={cn('relative min-w-0 border-b transition-opacity md:[grid-area:stage] lg:overflow-y-auto lg:border-b-0', !state.parsed.ok && 'opacity-40')}>
+    <section ref={root} id="stage" data-enter aria-labelledby="page-title" inert={!state.parsed.ok} className={cn('relative min-w-0 border-b transition-opacity md:[grid-area:stage] lg:overflow-y-auto lg:border-b-0', !state.parsed.ok && 'opacity-40')}>
       <div className="max-w-5xl space-y-5 p-5 max-md:p-4">
         <header data-part>
           <div className="flex items-start justify-between gap-3">
             {/* Focused after a search, so keyboard and screen reader users land here. */}
-            <h1 id="method-title" tabIndex={-1} className="min-w-0 font-mono text-xl font-semibold tracking-tight break-words outline-none">{displayName(method)}</h1>
+            <h1 id="page-title" tabIndex={-1} className="min-w-0 font-mono text-xl font-semibold tracking-tight break-words outline-none">{displayName(method)}</h1>
             <Button size="small" className="-mt-0.5" aria-pressed={isFavorite} onClick={onToggleFavorite}>
               <Star aria-hidden fill={isFavorite ? 'currentColor' : 'none'} className={cn(isFavorite && 'text-accent')} /> Favorite
             </Button>

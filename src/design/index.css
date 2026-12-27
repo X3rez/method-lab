@@ -86,6 +86,11 @@
       'nav methods stage result' minmax(0, 1fr) / var(--nav-width) var(--methods-width) minmax(0, 1fr) var(--result-width);
   }
 
+  /* Views without a Run bar at the bottom. */
+  &[data-page] {
+    --bar-height: env(safe-area-inset-bottom);
+  }
+
   /* A type without methods, such as null, has no result to show. */
   &[data-solo] {
     --result-width: 0rem;

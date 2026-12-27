@@ -33,6 +33,8 @@ export type PlaygroundAction =
   | { type: 'load'; source: string; methodId?: string }
   /** Opens a method or a type by id, using the last value of that type. */
   | { type: 'open'; target: string }
+  /** Loads a value and a method with arguments that were already checked. */
+  | { type: 'try'; source: string; methodId: string; drafts: ArgumentDrafts }
   | { type: 'change-arguments'; drafts: ArgumentDrafts }
   | { type: 'reset-arguments' }
   | { type: 'run' }
@@ -134,6 +136,10 @@ export function reduce(state: PlaygroundState, action: PlaygroundAction): Playgr
       return method ? openMethod(next, method) : run(next)
     }
     case 'run': return run(state)
+    case 'try': {
+      const opened = reduce(state, { type: 'load', source: action.source, methodId: action.methodId })
+      return run({ ...opened, drafts: action.drafts, touched: true })
+    }
     case 'open': return open(state, action.target)
     case 'change-arguments':
       return { ...state, touched: true, drafts: action.drafts }

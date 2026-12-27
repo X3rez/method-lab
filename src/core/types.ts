@@ -209,6 +209,39 @@ export type ExecutionResult =
   | (ResultBase & { status: 'ok'; returned: unknown; returnedIsTarget: boolean })
   | (ResultBase & { status: 'error'; error: FriendlyError })
 
+// ── Comparisons and challenges ───────────────────────────────────────────────
+
+/** Arguments by parameter: source text, `false` to leave one out, or a callback preset. */
+export type ArgumentChoices = Record<string, string | false | { preset: string; slots?: Record<string, string> }>
+
+/** Two methods that are easy to confuse, with a value that shows the difference. */
+export interface ComparisonDefinition {
+  methodIds: [string, string]
+  source: string
+  difference: string
+  args?: [ArgumentChoices, ArgumentChoices]
+}
+
+export interface ChallengeOption {
+  /** Why it does not fit. The app shows what it really returns next to this. */
+  note: string
+  args?: ArgumentChoices
+}
+
+export interface ChallengeDefinition {
+  id: string
+  title: string
+  prompt: string
+  source: string
+  /** What must come out. Leaving out `original` means the original must stay the same. */
+  wants: { returned?: string; original?: string }
+  answerId: string
+  args?: ArgumentChoices
+  why: string
+  /** The other choices, by method id. */
+  others: Record<string, ChallengeOption>
+}
+
 // ── Languages ────────────────────────────────────────────────────────────────
 
 export interface LanguageDefinition {
@@ -219,6 +252,8 @@ export interface LanguageDefinition {
   status: 'available'
   types: DataTypeDefinition[]
   methods: MethodDefinition[]
+  comparisons: ComparisonDefinition[]
+  challenges: ChallengeDefinition[]
   parse: (source: string) => ParseResult
   parseList: (source: string) => ParseListResult
   format: (value: unknown) => string

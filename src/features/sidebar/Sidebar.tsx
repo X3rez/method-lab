@@ -1,20 +1,22 @@
-import { Search } from 'lucide-react'
+import { Columns2, Search, SquareTerminal, Target } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { CollapseButton } from '@/components/ui/collapse-button'
 import { Hint } from '@/components/ui/hint'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
-import type { DataTypeDefinition, LanguageDefinition, MethodDefinition } from '@/core/types'
+import type { LanguageDefinition, MethodDefinition } from '@/core/types'
 import { displayName } from '@/features/explorer/Behavior'
 import type { Library } from '@/features/library/useLibrary'
+import type { View } from '@/features/shell/route'
 import { languages } from '@/languages/registry'
 import { cn } from '@/lib/cn'
 import { isMac } from '@/lib/platform'
 
 interface SidebarProps {
   language: LanguageDefinition
-  types: DataTypeDefinition[]
-  /** Null while the input cannot be read. */
+  view: View
+  onOpenView: (view: View) => void
+  /** Null while the input cannot be read, and outside the playground. */
   activeTypeId: string | null
   activeMethodId: string | null
   library: Library
@@ -28,29 +30,35 @@ interface SidebarProps {
 
 const MAX_RECENT_SHOWN = 5
 
-export function Sidebar({ language, types, activeTypeId, activeMethodId, library, onOpenType, onSelect, onSearch, collapsed, onToggle }: SidebarProps) {
+const views = [
+  { id: 'playground', label: 'Playground', Icon: SquareTerminal },
+  { id: 'compare', label: 'Compare', Icon: Columns2 },
+  { id: 'challenges', label: 'Challenges', Icon: Target },
+] as const
+
+export function Sidebar({ language, view, onOpenView, activeTypeId, activeMethodId, library, onOpenType, onSelect, onSearch, collapsed, onToggle }: SidebarProps) {
   const recent = library.recent.filter(({ id }) => id !== activeMethodId).slice(0, MAX_RECENT_SHOWN)
 
   return (
-    <header id="sidebar" data-enter className="relative min-w-0 border-b md:[grid-area:nav] lg:flex lg:items-center desk:block desk:overflow-x-hidden desk:overflow-y-auto desk:border-r desk:border-b-0 desk:pb-6">
-      <div className={cn('flex items-center justify-between gap-3 px-4 py-3 lg:contents desk:block desk:space-y-3 desk:pt-3', collapsed && 'desk:px-2')}>
-        <div className={cn('flex items-center lg:px-5 lg:py-3 desk:p-0', collapsed ? 'desk:flex-col desk:gap-2 desk:pt-1.5' : 'desk:-mr-2 desk:justify-between')}>
+    <header id="sidebar" data-enter className="relative min-w-0 border-b md:flex md:flex-wrap md:items-center md:[grid-area:nav] desk:block desk:overflow-x-hidden desk:overflow-y-auto desk:border-r desk:border-b-0 desk:pb-6">
+      <div className={cn('flex items-center justify-between gap-3 px-4 py-3 md:contents desk:block desk:space-y-3 desk:pt-3', collapsed && 'desk:px-2')}>
+        <div className={cn('flex items-center md:py-2.5 md:pr-5 md:pl-4 desk:p-0', collapsed ? 'desk:flex-col desk:gap-2 desk:pt-1.5' : 'desk:-mr-2 desk:justify-between')}>
           <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
             <Mark /> <span className={cn(collapsed && 'desk:sr-only')}>MethodLab</span>
           </p>
           <CollapseButton subject="sidebar" controls="sidebar" collapsed={collapsed} onToggle={onToggle} className="max-desk:hidden" />
         </div>
-        <div className="flex gap-2 lg:order-last lg:mr-4 lg:ml-auto desk:m-0 desk:flex-col">
+        <div className="flex gap-2 md:order-2 md:mr-4 md:ml-auto desk:m-0 desk:flex-col">
           <Hint label="Search" enabled={collapsed} className="max-desk:hidden">
           <Button
             variant="outline" onClick={onSearch} aria-keyshortcuts="Control+K Meta+K /"
             className={cn(
-              'w-10 px-0 md:w-28 md:justify-start md:px-2.5 desk:w-full desk:bg-ground desk:font-normal desk:text-muted',
+              'w-10 px-0 lg:w-28 lg:justify-start lg:px-2.5 desk:w-full desk:bg-ground desk:font-normal desk:text-muted',
               collapsed && 'desk:h-9 desk:justify-center desk:border-transparent desk:px-0 desk:[&>svg]:size-4',
             )}
           >
             <Search aria-hidden />
-            <span className={cn('max-md:sr-only', collapsed && 'desk:sr-only')}>Search<span className="sr-only"> methods</span></span>
+            <span className={cn('max-lg:sr-only', collapsed && 'desk:sr-only')}>Search<span className="sr-only"> methods</span></span>
             <kbd aria-hidden className={cn('ml-auto font-sans text-xs max-desk:hidden', collapsed && 'desk:hidden')}>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
           </Button>
           </Hint>
@@ -73,10 +81,34 @@ export function Sidebar({ language, types, activeTypeId, activeMethodId, library
         </div>
       </div>
 
-      <nav aria-label="Data types" className="desk:pt-2">
+      <nav aria-label="Views" className="max-md:border-t md:order-1 desk:pt-3">
+        <ul className="grid grid-cols-3 md:flex desk:block desk:px-2">
+          {views.map(({ id, label, Icon }) => (
+            <li key={id}>
+              <Hint label={label} enabled={collapsed} className="max-desk:hidden">
+                <button
+                  type="button" onClick={() => onOpenView(id)} aria-current={view === id ? 'page' : undefined}
+                  className={cn(
+                    'relative flex h-11 w-full items-center justify-center gap-2 text-sm transition-colors -outline-offset-2 md:px-3 desk:h-8 desk:justify-start desk:gap-2.5 desk:rounded-sm desk:px-2',
+                    collapsed && 'desk:h-9 desk:justify-center desk:px-0',
+                    view === id
+                      ? 'font-medium text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-accent desk:bg-raised desk:after:hidden'
+                      : 'text-muted hover:text-ink desk:hover:bg-panel',
+                  )}
+                >
+                  <span className={cn('flex justify-center max-[23rem]:hidden md:max-lg:hidden', !collapsed && 'desk:w-7')}><Icon aria-hidden className={cn('size-4', view === id && 'text-accent')} /></span>
+                  <span className={cn(collapsed && 'desk:sr-only')}>{label}</span>
+                </button>
+              </Hint>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <nav aria-label="Data types" className={cn('max-desk:border-t md:order-3 md:w-full desk:pt-4', view !== 'playground' && 'max-desk:hidden')}>
         <p className={cn('px-4 pb-1 text-xs text-muted max-desk:hidden', collapsed && 'desk:hidden')}>Data types</p>
-        <ul className="grid grid-cols-6 px-1 pb-1 md:flex md:px-2 md:pb-2 lg:p-0 desk:block desk:px-2">
-          {types.map((type) => (
+        <ul className="grid grid-cols-6 px-1 pb-1 pt-1 md:flex md:px-2 desk:block desk:p-0 desk:px-2">
+          {language.types.map((type) => (
             <li key={type.id} className="min-w-0">
               <Hint label={type.label} enabled={collapsed} className="max-desk:hidden">
               <button

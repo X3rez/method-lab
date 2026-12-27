@@ -1,9 +1,9 @@
 import { useRef } from 'react'
-import { isSame } from '@/core/engine/equality'
 import type { LanguageDefinition } from '@/core/types'
 import { duration, enter, gsap, useGSAP } from '@/design/motion'
 import type { Run } from '@/features/playground/state'
 import { cn } from '@/lib/cn'
+import { changedCells, Heading } from './parts'
 import { describeValue, shorten, ValueView } from './ValueView'
 
 interface ResultPanelProps {
@@ -20,13 +20,6 @@ export function ResultPanel({ run, language, stale }: ResultPanelProps) {
   useGSAP(() => {
     enter(gsap.utils.toArray('[data-cell]', root.current).slice(0, 40), { stagger: 0.015, time: duration.fast })
   }, { scope: root, dependencies: [run.id] })
-
-  const changedAt = (key: string | number) => {
-    const { original, targetAfter } = result
-    const before = Object(original) as Record<string | number, unknown>
-    const after = Object(targetAfter) as Record<string | number, unknown>
-    return Object.hasOwn(before, key) && isSame(before[key], after[key]) ? 'plain' : 'mutate'
-  }
 
   return (
     <section ref={root} id="result" aria-labelledby="result-title" className="border-b p-5 max-md:p-4">
@@ -76,7 +69,7 @@ export function ResultPanel({ run, language, stale }: ResultPanelProps) {
             </div>
             <div>
               <Heading title="Original after" note="Changed" noteClass="text-mutate" />
-              <ValueView value={result.targetAfter} language={language} tone={changedAt} />
+              <ValueView value={result.targetAfter} language={language} tone={changedCells(result)} />
             </div>
           </>
         ) : (
@@ -88,14 +81,5 @@ export function ResultPanel({ run, language, stale }: ResultPanelProps) {
         )}
       </div>
     </section>
-  )
-}
-
-function Heading({ title, note, noteClass, id }: { title: string; note: string; noteClass?: string; id?: string }) {
-  return (
-    <div className="mb-2 flex items-baseline justify-between gap-3">
-      <h2 id={id} className="text-sm font-medium">{title}</h2>
-      <span className={cn('text-xs text-muted', noteClass)}>{note}</span>
-    </div>
   )
 }
