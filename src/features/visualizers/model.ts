@@ -30,7 +30,7 @@ export interface Visualization {
 
 export type CellStatus = 'waiting' | 'passed' | 'failed' | 'done' | 'start' | 'skipped'
 
-export function createVisualization({ method, operation, result }: Run, language: LanguageDefinition): Visualization | null {
+export function createVisualization({ method, operation, result }: Pick<Run, 'method' | 'operation' | 'result'>, language: LanguageDefinition): Visualization | null {
   const { target } = operation
   if (!method.visualizer || result.status !== 'ok' || !Array.isArray(target)) return null
   return {

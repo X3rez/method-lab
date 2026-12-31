@@ -20,11 +20,13 @@ User input is parsed as literal values and never executed. Callbacks are small e
 
 The step-by-step visualizers in `src/features/visualizers` replay the callback calls the engine recorded. To give a method one, set `visualizer` in its definition.
 
-Favorites, recent methods, the last value of each type and the open method are saved in the browser's localStorage. Nothing leaves the device. The address (`#array.map`) links to a method.
+Favorites, recent methods, the last value of each type and the open method are saved in the browser's localStorage. Nothing leaves the device. The address (`#array.map`) links to a method. Without one, the home page opens.
 
 ## Comparisons and challenges
 
 Both live in `src/languages/javascript/content` as `comparisons.ts` and `challenges.ts`. Each entry names real methods, a value and the arguments to use. `npm test` runs all of them: a challenge fails if its answer does not produce the goal, and any other option that also reaches it has to be listed in `practice.test.ts`.
+
+The six runs on the home page are in `demo.ts`, next to them. Every line in that drawing comes from the recorded run.
 
 ## Adding a method
 

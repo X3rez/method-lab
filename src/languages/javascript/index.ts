@@ -5,6 +5,7 @@ import { generateProgram } from './codegen/program'
 import { printValue } from './codegen/value'
 import { challenges } from './content/challenges'
 import { comparisons } from './content/comparisons'
+import { demo } from './content/demo'
 import { explainError } from './errors'
 import { methods } from './methods'
 import { parse, parseList } from './parser/parse'
@@ -41,7 +42,7 @@ function inspect(value: unknown): string | null {
 
 export const javascript: LanguageDefinition = {
   id: 'javascript', label: 'JavaScript', shortLabel: 'JS', status: 'available',
-  types, methods, comparisons, challenges, parse, parseList, invoke, supports, inspect, explainError,
+  types, methods, comparisons, challenges, demo, parse, parseList, invoke, supports, inspect, explainError,
   format: (value) => printValue(value),
   generate: generateProgram,
   describeStep: ({ args, target }, step) => {

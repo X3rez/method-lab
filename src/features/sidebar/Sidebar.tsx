@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import type { LanguageDefinition, MethodDefinition } from '@/core/types'
 import { displayName } from '@/features/explorer/Behavior'
 import type { Library } from '@/features/library/useLibrary'
+import { Mark } from '@/features/shell/Mark'
 import type { View } from '@/features/shell/route'
 import { languages } from '@/languages/registry'
 import { cn } from '@/lib/cn'
@@ -16,6 +17,7 @@ interface SidebarProps {
   language: LanguageDefinition
   view: View
   onOpenView: (view: View) => void
+  onHome: () => void
   /** Null while the input cannot be read, and outside the playground. */
   activeTypeId: string | null
   activeMethodId: string | null
@@ -36,16 +38,18 @@ const views = [
   { id: 'challenges', label: 'Challenges', Icon: Target },
 ] as const
 
-export function Sidebar({ language, view, onOpenView, activeTypeId, activeMethodId, library, onOpenType, onSelect, onSearch, collapsed, onToggle }: SidebarProps) {
+export function Sidebar({ language, view, onOpenView, onHome, activeTypeId, activeMethodId, library, onOpenType, onSelect, onSearch, collapsed, onToggle }: SidebarProps) {
   const recent = library.recent.filter(({ id }) => id !== activeMethodId).slice(0, MAX_RECENT_SHOWN)
 
   return (
     <header id="sidebar" data-enter className="relative min-w-0 border-b md:flex md:flex-wrap md:items-center md:[grid-area:nav] desk:block desk:overflow-x-hidden desk:overflow-y-auto desk:border-r desk:border-b-0 desk:pb-6">
       <div className={cn('flex items-center justify-between gap-3 px-4 py-3 md:contents desk:block desk:space-y-3 desk:pt-3', collapsed && 'desk:px-2')}>
         <div className={cn('flex items-center md:py-2.5 md:pr-5 md:pl-4 desk:p-0', collapsed ? 'desk:flex-col desk:gap-2 desk:pt-1.5' : 'desk:-mr-2 desk:justify-between')}>
-          <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <Mark /> <span className={cn(collapsed && 'desk:sr-only')}>MethodLab</span>
-          </p>
+          <Hint label="Home page" enabled={collapsed} className="max-desk:hidden">
+            <button type="button" onClick={onHome} className="flex min-h-7 items-center gap-2 rounded-sm text-lg font-semibold tracking-tight pointer-coarse:min-h-11">
+              <Mark /> <span className={cn(collapsed && 'desk:sr-only')}>MethodLab<span className="sr-only"> home page</span></span>
+            </button>
+          </Hint>
           <CollapseButton subject="sidebar" controls="sidebar" collapsed={collapsed} onToggle={onToggle} className="max-desk:hidden" />
         </div>
         <div className="flex gap-2 md:order-2 md:mr-4 md:ml-auto desk:m-0 desk:flex-col">
@@ -178,14 +182,5 @@ function MethodList({ title, methods, activeMethodId, onSelect, action, children
       </ul>
       {children}
     </section>
-  )
-}
-
-function Mark() {
-  return (
-    <svg aria-hidden viewBox="3 4 18 16" className="h-4.5 w-5 shrink-0 text-accent">
-      <path d="M12.5 6.5c-2.2 3.2-2.2 7.8 0 11M17 6.5c2.2 3.2 2.2 7.8 0 11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="6" cy="16.5" r="1.6" fill="currentColor" />
-    </svg>
   )
 }

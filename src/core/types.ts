@@ -242,6 +242,12 @@ export interface ChallengeDefinition {
   others: Record<string, ChallengeOption>
 }
 
+/** One value and several methods to run on it, shown on the home page. */
+export interface DemoDefinition {
+  source: string
+  runs: { methodId: string; args?: ArgumentChoices }[]
+}
+
 // ── Languages ────────────────────────────────────────────────────────────────
 
 export interface LanguageDefinition {
@@ -254,6 +260,7 @@ export interface LanguageDefinition {
   methods: MethodDefinition[]
   comparisons: ComparisonDefinition[]
   challenges: ChallengeDefinition[]
+  demo: DemoDefinition
   parse: (source: string) => ParseResult
   parseList: (source: string) => ParseListResult
   format: (value: unknown) => string

@@ -10,9 +10,10 @@ const read = (address: string) => readRoute(javascript, address, () => 'undo')
 const method = (id: string) => javascript.methods.find((candidate) => candidate.id === id)!
 
 it('reads every view from its address and writes it back', () => {
-  for (const address of ['compare/array.find/array.filter', 'challenges/boxes']) expect(addressOfRoute(read(address))).toBe(address)
+  for (const address of ['', 'compare/array.find/array.filter', 'challenges/boxes']) expect(addressOfRoute(read(address))).toBe(address)
   expect(read('array.map')).toEqual({ view: 'playground' })
-  expect(addressOfRoute(read(''))).toBeNull()
+  expect(addressOfRoute(read('array.map'))).toBeNull()
+  expect(read('')).toEqual({ view: 'home' })
 })
 
 it('opens a sensible start when the address is incomplete or wrong', () => {

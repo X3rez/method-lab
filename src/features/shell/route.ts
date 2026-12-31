@@ -1,8 +1,9 @@
 import type { LanguageDefinition } from '@/core/types'
 
-export type View = 'playground' | 'compare' | 'challenges'
+export type View = 'home' | 'playground' | 'compare' | 'challenges'
 
 export type Route =
+  | { view: 'home' }
   | { view: 'playground' }
   | { view: 'compare'; pair: [string, string] }
   | { view: 'challenges'; challengeId: string }
@@ -15,6 +16,7 @@ export function comparable(language: LanguageDefinition) {
 
 /** Turns the part of the URL after # into a view. Anything incomplete or unknown opens a sensible start. */
 export function readRoute(language: LanguageDefinition, address: string, nextChallengeId: () => string): Route {
+  if (address === '') return { view: 'home' }
   const [view, first, second] = address.split('/')
   if (view === 'compare') {
     const [a, b] = [first, second].map((wanted) => comparable(language).find(({ id }) => id === wanted))
@@ -29,6 +31,7 @@ export function readRoute(language: LanguageDefinition, address: string, nextCha
 
 /** Null for the playground, whose address is the open method. */
 export function addressOfRoute(route: Route): string | null {
+  if (route.view === 'home') return ''
   if (route.view === 'compare') return ['compare', ...route.pair].join('/')
   if (route.view === 'challenges') return `challenges/${route.challengeId}`
   return null

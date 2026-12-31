@@ -42,6 +42,11 @@ describe('comparisons', () => {
   })
 })
 
+it('home page demo runs as written', () => {
+  const { source, runs } = javascript.demo
+  for (const { methodId, args } of runs) expectHonest(tryMethod(javascript, find(methodId), readValue(javascript, source), args)!)
+})
+
 describe('challenges', () => {
   it('have unique ids and four choices of the same type', () => {
     expect(new Set(javascript.challenges.map(({ id }) => id)).size).toBe(javascript.challenges.length)

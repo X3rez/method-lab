@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useReducer, useRef, useState, type RefObject } from 'react'
 import { HintProvider } from '@/components/ui/hint'
 import type { Trial } from '@/core/engine/trial'
 import { duration, enter, gsap, useGSAP } from '@/design/motion'
 import { useProgress } from '@/features/challenges/useProgress'
 import { displayName } from '@/features/explorer/Behavior'
+import { HomeView } from '@/features/home/HomeView'
 import { useLibrary } from '@/features/library/useLibrary'
 import { Playground } from '@/features/playground/Playground'
 import { addressOf, isSession, restoreState, toSession } from '@/features/playground/session'
@@ -20,6 +21,12 @@ const CompareView = lazy(() => import('@/features/compare/CompareView').then((mo
 const ChallengeView = lazy(() => import('@/features/challenges/ChallengeView').then((module) => ({ default: module.ChallengeView })))
 
 const focusHeading = () => document.getElementById('page-title')?.focus({ preventScroll: true })
+
+/** Sits beside a view that may still be loading, so it runs once the title exists. */
+function FocusTitleAfterHome({ seenHome }: { seenHome: RefObject<boolean> }) {
+  useEffect(() => { if (seenHome.current) focusHeading() }, [seenHome])
+  return null
+}
 
 export function App() {
   const root = useRef<HTMLDivElement>(null)
@@ -51,7 +58,8 @@ export function App() {
   }
 
   const names = (ids: string[]) => ids.map((id) => displayName(language.methods.find((candidate) => candidate.id === id)!))
-  const title = route.view === 'compare' ? names(route.pair).join(' and ')
+  const title = route.view === 'home' ? null
+    : route.view === 'compare' ? names(route.pair).join(' and ')
     : route.view === 'challenges' ? language.challenges.find(({ id }) => id === route.challengeId)!.title
     : method ? displayName(method) : language.types.find(({ id }) => id === state.typeId)!.label
   useAddress(addressOfRoute(route) ?? addressOf(state), title, go)
@@ -59,9 +67,10 @@ export function App() {
   const saved = JSON.stringify(toSession(state))
   useEffect(() => save(`${language.id}:session`, JSON.parse(saved)), [language, saved])
 
+  const isHome = view === 'home'
   useGSAP(() => {
-    enter(gsap.utils.toArray('[data-enter]', root.current), { y: 6, stagger: 0.04, time: duration.slow })
-  }, { scope: root })
+    if (!isHome) enter(gsap.utils.toArray('[data-enter]', root.current), { y: 6, stagger: 0.04, time: duration.slow })
+  }, { scope: root, dependencies: [isHome] })
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -77,58 +86,73 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [view])
 
-  // Every view starts at its top.
-  useEffect(() => { window.scrollTo(0, 0) }, [view])
+  // Every view starts at its top. The home page replaces everything, so focus moves along with it.
+  const previousView = useRef(view)
+  const seenHome = useRef(isHome)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    if (previousView.current !== view && view === 'home') focusHeading()
+    if (view === 'home') seenHome.current = true
+    previousView.current = view
+  }, [view])
 
   return (
     <HintProvider delayDuration={300} disableHoverableContent>
-      <div
-        ref={root} className="workspace min-h-dvh"
-        data-nav={navCollapsed ? 'collapsed' : undefined} data-methods={methodsCollapsed ? 'collapsed' : undefined}
-        data-solo={method ? undefined : ''} data-page={view === 'playground' ? undefined : ''}
-      >
-        <a
-          href="#page-title"
-          onClick={(event) => { event.preventDefault(); document.getElementById('page-title')?.focus() }}
-          className="fixed top-2 left-2 z-50 -translate-y-16 rounded-sm bg-accent px-3 py-2 text-sm font-medium text-on-accent focus:translate-y-0"
-        >
-          Skip to content
-        </a>
-        <Sidebar
-          collapsed={navCollapsed} onToggle={() => setNavCollapsed(!navCollapsed)}
-          language={language} view={view} onOpenView={go}
-          activeTypeId={view === 'playground' && state.parsed.ok ? state.typeId : null}
-          library={library} activeMethodId={view === 'playground' ? method?.id ?? null : null}
-          onOpenType={go} onSelect={select} onSearch={() => setSearching(true)}
+      {view === 'home' ? (
+        <HomeView
+          language={language} progress={progress} unfinished={library.recent.length > 0 ? method : null}
+          onOpenView={go} onOpenTrial={openTrial}
         />
-        <Suspense fallback={<main />}>
-          {route.view === 'playground' && (
-            <Playground
-              state={state} dispatch={dispatch} library={library} onSelect={select}
-              onCompare={(a, b) => go(`compare/${a}/${b}`)}
-              methodsCollapsed={methodsCollapsed} onToggleMethods={() => setMethodsCollapsed(!methodsCollapsed)}
-            />
-          )}
-          {route.view === 'compare' && (
-            <CompareView
-              language={language} pair={route.pair} onOpenTrial={openTrial}
-              onChange={([a, b]) => go(`compare/${a}/${b}`)}
-            />
-          )}
-          {route.view === 'challenges' && (
-            <ChallengeView
-              language={language} challengeId={route.challengeId} progress={progress} onOpenTrial={openTrial}
-              onOpen={(id) => go(`challenges/${id}`)} onCompare={(a, b) => go(`compare/${a}/${b}`)}
-            />
-          )}
-        </Suspense>
-        <Suspense>
-          <SearchDialog
-            open={searching} onOpenChange={setSearching} language={language} library={library}
-            onSelect={select} onPicked={focusHeading}
+      ) : (
+        <div
+          ref={root} className="workspace min-h-dvh"
+          data-nav={navCollapsed ? 'collapsed' : undefined} data-methods={methodsCollapsed ? 'collapsed' : undefined}
+          data-solo={method ? undefined : ''} data-page={view === 'playground' ? undefined : ''}
+        >
+          <a
+            href="#page-title"
+            onClick={(event) => { event.preventDefault(); document.getElementById('page-title')?.focus() }}
+            className="fixed top-2 left-2 z-50 -translate-y-16 rounded-sm bg-accent px-3 py-2 text-sm font-medium text-on-accent focus:translate-y-0"
+          >
+            Skip to content
+          </a>
+          <Sidebar
+            collapsed={navCollapsed} onToggle={() => setNavCollapsed(!navCollapsed)}
+            language={language} view={view} onOpenView={go} onHome={() => go('')}
+            activeTypeId={view === 'playground' && state.parsed.ok ? state.typeId : null}
+            library={library} activeMethodId={view === 'playground' ? method?.id ?? null : null}
+            onOpenType={go} onSelect={select} onSearch={() => setSearching(true)}
           />
-        </Suspense>
-      </div>
+          <Suspense fallback={<main />}>
+            <FocusTitleAfterHome seenHome={seenHome} />
+            {route.view === 'playground' && (
+              <Playground
+                state={state} dispatch={dispatch} library={library} onSelect={select}
+                onCompare={(a, b) => go(`compare/${a}/${b}`)}
+                methodsCollapsed={methodsCollapsed} onToggleMethods={() => setMethodsCollapsed(!methodsCollapsed)}
+              />
+            )}
+            {route.view === 'compare' && (
+              <CompareView
+                language={language} pair={route.pair} onOpenTrial={openTrial}
+                onChange={([a, b]) => go(`compare/${a}/${b}`)}
+              />
+            )}
+            {route.view === 'challenges' && (
+              <ChallengeView
+                language={language} challengeId={route.challengeId} progress={progress} onOpenTrial={openTrial}
+                onOpen={(id) => go(`challenges/${id}`)} onCompare={(a, b) => go(`compare/${a}/${b}`)}
+              />
+            )}
+          </Suspense>
+        </div>
+      )}
+      <Suspense>
+        <SearchDialog
+          open={searching} onOpenChange={setSearching} language={language} library={library}
+          onSelect={select} onPicked={focusHeading}
+        />
+      </Suspense>
     </HintProvider>
   )
 }

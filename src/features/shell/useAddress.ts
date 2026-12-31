@@ -9,7 +9,7 @@ export function readAddress(): string {
 }
 
 /** Keeps the URL and page title on what is open, so links and the back button work. */
-export function useAddress(address: string, title: string, onOpen: (address: string) => void) {
+export function useAddress(address: string, title: string | null, onOpen: (address: string) => void) {
   const isFirst = useRef(true)
   const latest = useRef({ onOpen, address })
 
@@ -18,10 +18,10 @@ export function useAddress(address: string, title: string, onOpen: (address: str
   })
 
   useEffect(() => {
-    document.title = `${title} · MethodLab`
+    document.title = title ? `${title} · MethodLab` : 'MethodLab'
     if (readAddress() !== address) {
-      // The first visit corrects the address; later changes add a step to go back to.
-      history[isFirst.current ? 'replaceState' : 'pushState'](null, '', `#${address}`)
+      // The home page has no address of its own. The first visit corrects the address; later changes add a step to go back to.
+      history[isFirst.current ? 'replaceState' : 'pushState'](null, '', address ? `#${address}` : location.pathname + location.search)
     }
     isFirst.current = false
   }, [address, title])
