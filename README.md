@@ -1,49 +1,92 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="72" alt="">
+
 # MethodLab
 
-An interactive playground for learning programming methods. Write a value, pick a method, and see what JavaScript really does with it.
+**See what a JavaScript method really does.**
 
-## Commands
+Write a value, pick a method, and look at the code, the result and what happened to the original.
 
-| Command | Purpose |
+**English** · [Español](README.es.md)
+
+![React 19](https://img.shields.io/badge/React_19-181B1A?style=flat-square&logo=react&logoColor=E8C547)
+![TypeScript](https://img.shields.io/badge/TypeScript-181B1A?style=flat-square&logo=typescript&logoColor=E8C547)
+![Vite](https://img.shields.io/badge/Vite-181B1A?style=flat-square&logo=vite&logoColor=E8C547)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-181B1A?style=flat-square&logo=tailwindcss&logoColor=E8C547)
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/home-light-en.webp">
+  <img src="docs/images/home-dark-en.webp" width="900" alt="MethodLab home page: sort() reorders the array 12, 20, 5, 8, with a line from each value to its new place">
+</picture>
+
+<br>
+
+</div>
+
+Does `sort()` change my array? What does `forEach()` give back? When is `find()` better than `filter()`? MethodLab answers by running the method on a value you write, and showing you everything that happened.
+
+- **87 methods** for arrays, strings, objects, numbers and booleans, each with its use, its traps and its alternatives
+- **Step-by-step playback** of what a callback does with each element
+- **22 comparisons** of methods that people often confuse
+- **25 challenges** to practice picking the right method
+- **English and Spanish**, dark and light theme, from phones to large screens
+
+## The playground
+
+Write a value and MethodLab detects its type and lists its methods. Change the arguments, run it, and see the code, the returned value and whether the original changed.
+
+<div align="center"><img src="docs/images/playground-en.webp" width="900" alt="The playground with reduce(): arguments, generated code, the result 100 and the unchanged original"></div>
+
+### Step by step
+
+`map`, `filter`, `find`, `some`, `every` and `reduce` can be played one element at a time.
+
+<div align="center"><img src="docs/images/steps-en.gif" width="620" alt="filter() checks 10, 20, 30 and 40 one by one, and keeps 30 and 40"></div>
+
+## Compare
+
+Run two methods on the same value and see exactly where they differ.
+
+<div align="center"><img src="docs/images/compare-en.webp" width="900" alt="map() and forEach() side by side: one returns a new array, the other returns undefined"></div>
+
+## Challenges
+
+Read a small problem and pick the method that solves it best. Every option runs for real, so a wrong answer shows what it would have done.
+
+<div align="center"><img src="docs/images/challenges-en.webp" width="900" alt="A solved challenge: reduce() is the right method for the total of a cart"></div>
+
+## On any screen
+
+<div align="center"><img src="docs/images/phones-en.webp" width="760" alt="MethodLab on a phone: home page, playground and comparison"></div>
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22.22.2+, 24.15+ or 26+.
+
+```bash
+git clone https://github.com/X3rez/method-lab.git
+cd method-lab
+npm install
+npm run dev
+```
+
+Then open the address shown in the terminal.
+
+| Command | What it does |
 |---|---|
-| `npm run dev` | Start the development server |
-| `npm test` | Run all tests |
-| `npm run build` | Type-check and build for production |
+| `npm run dev` | Starts the development server |
+| `npm test` | Runs all the tests |
+| `npm run build` | Checks the types and builds for production |
 
-## How it works
+## Safe and private
 
-- `src/core` holds the shared contracts and the execution engine. It knows nothing about React or JavaScript specifics.
-- `src/languages/javascript` holds the literal parser, method catalog, explanations and code generator.
-- `src/features` holds the interface. It only talks to a `LanguageDefinition`.
+What you write is read as a plain value and is **never executed as code**. The code on screen always matches what ran, and the tests check it by running the generated programs separately.
 
-User input is parsed as literal values and never executed. Callbacks are small expression trees that are both printed as code and evaluated, so the code on screen always matches the run. The conformance tests check this by running the generated programs in an isolated Node context.
+There is no account and no server. Favorites, progress and settings stay in your browser.
 
-The step-by-step visualizers in `src/features/visualizers` replay the callback calls the engine recorded. To give a method one, set `visualizer` in its definition.
+## Built with
 
-Favorites, recent methods, the last value of each type and the open method are saved in the browser's localStorage. The interface language and the theme are saved there too. Nothing leaves the device. The address (`#array.map`) links to a method. Without one, the home page opens.
+React, TypeScript, Vite, Tailwind CSS, GSAP, CodeMirror, Radix UI and Vitest.
 
-## Languages of the interface
-
-The interface is in English and Spanish. It follows the browser until the user picks one. Code, method names and example values stay the same in both.
-
-- Interface texts go through `t('English text')`. Its Spanish version is in `src/i18n/es.ts`, with the English text as the key. Pass `t()` a literal, because a test looks for them in the source.
-- Explanations, comparisons, challenges and search words in Spanish are in `src/languages/javascript/es`, which is only loaded when needed.
-- `npm test` fails if any text is missing, left over, or mentions different code than the English one.
-
-## Themes
-
-Dark is the default. The light theme only overrides variables in `src/design/index.css`. Use `accent` for filled surfaces, and `mark` for yellow text, icons and lines, which needs a darker tone on light backgrounds.
-
-## Comparisons and challenges
-
-Both live in `src/languages/javascript/content` as `comparisons.ts` and `challenges.ts`. Each entry names real methods, a value and the arguments to use. `npm test` runs all of them: a challenge fails if its answer does not produce the goal, and any other option that also reaches it has to be listed in `practice.test.ts`.
-
-The six runs on the home page are in `demo.ts`, next to them. Every line in that drawing comes from the recorded run.
-
-## Adding a method
-
-Every method also needs search words in `content/keywords.ts`, and its explanation and search words in Spanish in `es`. A test fails if they are missing. A new category needs an icon in `src/features/explorer/categoryIcons.ts`, also covered by a test.
-
-1. Add its explanation to `src/languages/javascript/content`.
-2. Add its definition to `src/languages/javascript/methods/index.ts`.
-3. Run `npm test`. Explanations, examples and generated code are checked automatically.
+To learn how it works inside or add a method, read [Working on MethodLab](docs/development.md).
