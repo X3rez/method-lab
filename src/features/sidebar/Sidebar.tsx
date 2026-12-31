@@ -6,12 +6,14 @@ import { Hint } from '@/components/ui/hint'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import type { LanguageDefinition, MethodDefinition } from '@/core/types'
 import { displayName } from '@/features/explorer/Behavior'
+import { PreferencesMenu } from '@/features/preferences/controls'
 import type { Library } from '@/features/library/useLibrary'
 import { Mark } from '@/features/shell/Mark'
 import type { View } from '@/features/shell/route'
 import { languages } from '@/languages/registry'
 import { cn } from '@/lib/cn'
 import { isMac } from '@/lib/platform'
+import { msg, t, translate } from '@/i18n'
 
 interface SidebarProps {
   language: LanguageDefinition
@@ -33,9 +35,9 @@ interface SidebarProps {
 const MAX_RECENT_SHOWN = 5
 
 const views = [
-  { id: 'playground', label: 'Playground', Icon: SquareTerminal },
-  { id: 'compare', label: 'Compare', Icon: Columns2 },
-  { id: 'challenges', label: 'Challenges', Icon: Target },
+  { id: 'playground', label: msg('Playground'), Icon: SquareTerminal },
+  { id: 'compare', label: msg('Compare'), Icon: Columns2 },
+  { id: 'challenges', label: msg('Challenges'), Icon: Target },
 ] as const
 
 export function Sidebar({ language, view, onOpenView, onHome, activeTypeId, activeMethodId, library, onOpenType, onSelect, onSearch, collapsed, onToggle }: SidebarProps) {
@@ -45,15 +47,18 @@ export function Sidebar({ language, view, onOpenView, onHome, activeTypeId, acti
     <header id="sidebar" data-enter className="relative min-w-0 border-b md:flex md:flex-wrap md:items-center md:[grid-area:nav] desk:block desk:overflow-x-hidden desk:overflow-y-auto desk:border-r desk:border-b-0 desk:pb-6">
       <div className={cn('flex items-center justify-between gap-3 px-4 py-3 md:contents desk:block desk:space-y-3 desk:pt-3', collapsed && 'desk:px-2')}>
         <div className={cn('flex items-center md:py-2.5 md:pr-5 md:pl-4 desk:p-0', collapsed ? 'desk:flex-col desk:gap-2 desk:pt-1.5' : 'desk:-mr-2 desk:justify-between')}>
-          <Hint label="Home page" enabled={collapsed} className="max-desk:hidden">
+          <Hint label={t('Home page')} enabled={collapsed} className="max-desk:hidden">
             <button type="button" onClick={onHome} className="flex min-h-7 items-center gap-2 rounded-sm text-lg font-semibold tracking-tight pointer-coarse:min-h-11">
-              <Mark /> <span className={cn(collapsed && 'desk:sr-only')}>MethodLab<span className="sr-only"> home page</span></span>
+              <Mark /> <span className={cn(collapsed && 'desk:sr-only')}>MethodLab<span className="sr-only"> {t('home page')}</span></span>
             </button>
           </Hint>
-          <CollapseButton subject="sidebar" controls="sidebar" collapsed={collapsed} onToggle={onToggle} className="max-desk:hidden" />
+          <span className={cn('flex max-desk:hidden', collapsed && 'flex-col gap-2')}>
+            <PreferencesMenu />
+            <CollapseButton subject="sidebar" controls="sidebar" collapsed={collapsed} onToggle={onToggle} />
+          </span>
         </div>
         <div className="flex gap-2 md:order-2 md:mr-4 md:ml-auto desk:m-0 desk:flex-col">
-          <Hint label="Search" enabled={collapsed} className="max-desk:hidden">
+          <Hint label={t('Search')} enabled={collapsed} className="max-desk:hidden">
           <Button
             variant="outline" onClick={onSearch} aria-keyshortcuts="Control+K Meta+K /"
             className={cn(
@@ -62,20 +67,24 @@ export function Sidebar({ language, view, onOpenView, onHome, activeTypeId, acti
             )}
           >
             <Search aria-hidden />
-            <span className={cn('max-lg:sr-only', collapsed && 'desk:sr-only')}>Search<span className="sr-only"> methods</span></span>
+            <span className={cn('max-lg:sr-only', collapsed && 'desk:sr-only')}>{t('Search')}<span className="sr-only"> {t('methods')}</span></span>
             <kbd aria-hidden className={cn('ml-auto font-sans text-xs max-desk:hidden', collapsed && 'desk:hidden')}>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
           </Button>
           </Hint>
-          <div className="w-29 md:w-36 desk:w-full">
+          <PreferencesMenu className="max-md:size-10 max-md:order-last desk:hidden" />
+          <div className="w-29 max-[23rem]:w-14 md:w-36 desk:w-full">
             <Select value={language.id}>
-              {/* Collapsed, the short label replaces the name and arrow. */}
+              {/* Collapsed or very narrow, the short label replaces the name and arrow. */}
               <SelectTrigger
-                aria-label="Programming language" data-short={language.shortLabel}
-                className={cn(collapsed && 'desk:justify-center desk:px-0 desk:font-mono desk:text-xs desk:before:content-[attr(data-short)] desk:[&>*]:hidden')}
+                aria-label={t('Programming language')} data-short={language.shortLabel}
+                className={cn(
+                  'max-[23rem]:justify-center max-[23rem]:px-0 max-[23rem]:font-mono max-[23rem]:before:content-[attr(data-short)] max-[23rem]:[&>*]:hidden',
+                  collapsed && 'desk:justify-center desk:px-0 desk:font-mono desk:text-xs desk:before:content-[attr(data-short)] desk:[&>*]:hidden',
+                )}
               />
               <SelectContent>
                 {languages.map(({ id, label, status }) => (
-                  <SelectItem key={id} value={id} disabled={status !== 'available'} note={status === 'available' ? undefined : 'Coming soon'}>
+                  <SelectItem key={id} value={id} disabled={status !== 'available'} note={status === 'available' ? undefined : t('Coming soon')}>
                     {label}
                   </SelectItem>
                 ))}
@@ -85,23 +94,23 @@ export function Sidebar({ language, view, onOpenView, onHome, activeTypeId, acti
         </div>
       </div>
 
-      <nav aria-label="Views" className="max-md:border-t md:order-1 desk:pt-3">
+      <nav aria-label={t('Views')} className="max-md:border-t md:order-1 desk:pt-3">
         <ul className="grid grid-cols-3 md:flex desk:block desk:px-2">
           {views.map(({ id, label, Icon }) => (
             <li key={id}>
-              <Hint label={label} enabled={collapsed} className="max-desk:hidden">
+              <Hint label={translate(label)} enabled={collapsed} className="max-desk:hidden">
                 <button
                   type="button" onClick={() => onOpenView(id)} aria-current={view === id ? 'page' : undefined}
                   className={cn(
                     'relative flex h-11 w-full items-center justify-center gap-2 text-sm transition-colors -outline-offset-2 md:px-3 desk:h-8 desk:justify-start desk:gap-2.5 desk:rounded-sm desk:px-2',
                     collapsed && 'desk:h-9 desk:justify-center desk:px-0',
                     view === id
-                      ? 'font-medium text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-accent desk:bg-raised desk:after:hidden'
+                      ? 'font-medium text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-mark desk:bg-raised desk:after:hidden'
                       : 'text-muted hover:text-ink desk:hover:bg-panel',
                   )}
                 >
-                  <span className={cn('flex justify-center max-[23rem]:hidden md:max-lg:hidden', !collapsed && 'desk:w-7')}><Icon aria-hidden className={cn('size-4', view === id && 'text-accent')} /></span>
-                  <span className={cn(collapsed && 'desk:sr-only')}>{label}</span>
+                  <span className={cn('flex justify-center max-[23rem]:hidden md:max-lg:hidden', !collapsed && 'desk:w-7')}><Icon aria-hidden className={cn('size-4', view === id && 'text-mark')} /></span>
+                  <span className={cn(collapsed && 'desk:sr-only')}>{translate(label)}</span>
                 </button>
               </Hint>
             </li>
@@ -109,8 +118,8 @@ export function Sidebar({ language, view, onOpenView, onHome, activeTypeId, acti
         </ul>
       </nav>
 
-      <nav aria-label="Data types" className={cn('max-desk:border-t md:order-3 md:w-full desk:pt-4', view !== 'playground' && 'max-desk:hidden')}>
-        <p className={cn('px-4 pb-1 text-xs text-muted max-desk:hidden', collapsed && 'desk:hidden')}>Data types</p>
+      <nav aria-label={t('Data types')} className={cn('max-desk:border-t md:order-3 md:w-full desk:pt-4', view !== 'playground' && 'max-desk:hidden')}>
+        <p className={cn('px-4 pb-1 text-xs text-muted max-desk:hidden', collapsed && 'desk:hidden')}>{t('Data types')}</p>
         <ul className="grid grid-cols-6 px-1 pb-1 pt-1 md:flex md:px-2 desk:block desk:p-0 desk:px-2">
           {language.types.map((type) => (
             <li key={type.id} className="min-w-0">
@@ -123,7 +132,7 @@ export function Sidebar({ language, view, onOpenView, onHome, activeTypeId, acti
                   type.id === activeTypeId ? 'bg-raised font-medium text-ink' : 'text-muted hover:bg-panel hover:text-ink',
                 )}
               >
-                <code aria-hidden className={cn('text-xs', collapsed ? 'desk:text-sm' : 'desk:w-7', type.id === activeTypeId && 'text-accent')}>{type.glyph}</code>
+                <code aria-hidden className={cn('text-xs', collapsed ? 'desk:text-sm' : 'desk:w-7', type.id === activeTypeId && 'text-mark')}>{type.glyph}</code>
                 <span className={cn(collapsed && 'desk:sr-only')}>{type.label}</span>
               </button>
               </Hint>
@@ -134,13 +143,13 @@ export function Sidebar({ language, view, onOpenView, onHome, activeTypeId, acti
 
       {/* Smaller screens reach these lists through Search. */}
       <div className={cn('max-desk:hidden', collapsed && 'desk:hidden')}>
-        <MethodList title="Favorites" methods={library.favorites} activeMethodId={activeMethodId} onSelect={onSelect}>
-          {library.favorites.length === 0 && <p className="px-4 text-sm text-muted">Mark a method as a favorite to keep it here.</p>}
+        <MethodList title={t('Favorites')} methods={library.favorites} activeMethodId={activeMethodId} onSelect={onSelect}>
+          {library.favorites.length === 0 && <p className="px-4 text-sm text-muted">{t('Mark a method as a favorite to keep it here.')}</p>}
         </MethodList>
         {recent.length > 0 && (
           <MethodList
-            title="Recently explored" methods={recent} activeMethodId={activeMethodId} onSelect={onSelect}
-            action={<button type="button" onClick={library.clearRecent} aria-label="Clear recently explored" className="rounded-sm text-xs text-muted hover:text-ink">Clear</button>}
+            title={t('Recently explored')} methods={recent} activeMethodId={activeMethodId} onSelect={onSelect}
+            action={<button type="button" onClick={library.clearRecent} aria-label={t('Clear recently explored')} className="rounded-sm text-xs text-muted hover:text-ink">{t('Clear')}</button>}
           />
         )}
       </div>

@@ -31,7 +31,7 @@ export function SelectContent({ children }: { children: ReactNode }) {
       <Primitive.Content
         position="popper"
         sideOffset={4}
-        className="z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-line bg-raised shadow-[0_12px_32px_rgb(0_0_0/0.5)]"
+        className="z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border border-line bg-raised shadow-(--shadow-menu)"
       >
         <Primitive.Viewport className="p-1">{children}</Primitive.Viewport>
       </Primitive.Content>
@@ -48,7 +48,7 @@ export function SelectItem({ className, children, note, ...props }: ComponentPro
       )}
       {...props}
     >
-      <Primitive.ItemIndicator className="absolute left-2"><Check aria-hidden className="size-3.5 text-accent" /></Primitive.ItemIndicator>
+      <Primitive.ItemIndicator className="absolute left-2"><Check aria-hidden className="size-3.5 text-mark" /></Primitive.ItemIndicator>
       <Primitive.ItemText>{children}</Primitive.ItemText>
       {note && <span className="ml-auto pl-4 text-xs text-muted">{note}</span>}
     </Primitive.Item>

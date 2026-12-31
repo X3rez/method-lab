@@ -1,4 +1,5 @@
 import type { LanguageDefinition, MethodDefinition } from '@/core/types'
+import { t } from '@/i18n'
 import { printStep } from './codegen/expression'
 import { nameRoles } from './codegen/names'
 import { generateProgram } from './codegen/program'
@@ -19,7 +20,7 @@ function invoke(method: MethodDefinition, target: unknown, args: unknown[]): unk
   const host = method.kind === 'static' ? OWNERS[method.owner ?? ''] : target
   const callable = (host as Record<string, (...args: unknown[]) => unknown>)[method.name]
   if (typeof callable !== 'function') {
-    throw new TypeError(`${method.name}() is not available in this browser`)
+    throw new TypeError(t('{method}() is not available in this browser', { method: method.name }))
   }
   return callable.apply(host, method.kind === 'static' ? [target, ...args] : args)
 }
@@ -35,8 +36,8 @@ function supports(method: MethodDefinition): boolean {
 
 function inspect(value: unknown): string | null {
   if (typeof value !== 'object' || value === null) return null
-  if (Object.isFrozen(value)) return 'Frozen: its properties can no longer be added, removed or changed.'
-  if (Object.isSealed(value)) return 'Sealed: its values can change, but no properties can be added or removed.'
+  if (Object.isFrozen(value)) return t('Frozen: its properties can no longer be added, removed or changed.')
+  if (Object.isSealed(value)) return t('Sealed: its values can change, but no properties can be added or removed.')
   return null
 }
 

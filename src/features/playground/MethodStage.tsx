@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button'
 import type { ArgumentDrafts } from '@/core/engine/arguments'
 import type { MethodDefinition } from '@/core/types'
 import { enter, gsap, useGSAP } from '@/design/motion'
-import { describeBehavior, displayName, kindLabels } from '@/features/explorer/Behavior'
+import { describeBehavior, describeKind, displayName } from '@/features/explorer/Behavior'
 import { cn } from '@/lib/cn'
 import { isMac } from '@/lib/platform'
+import { t } from '@/i18n'
 import { ArgumentControls } from './ArgumentControls'
 import type { PlaygroundState, Preparation } from './state'
 
@@ -44,22 +45,22 @@ export function MethodStage({ state, method, prepared, onChangeArguments, onLoad
             {/* Focused after a search, so keyboard and screen reader users land here. */}
             <h1 id="page-title" tabIndex={-1} className="min-w-0 font-mono text-xl font-semibold tracking-tight break-words outline-none">{displayName(method)}</h1>
             <Button size="small" className="-mt-0.5" aria-pressed={isFavorite} onClick={onToggleFavorite}>
-              <Star aria-hidden fill={isFavorite ? 'currentColor' : 'none'} className={cn(isFavorite && 'text-accent')} /> Favorite
+              <Star aria-hidden fill={isFavorite ? 'currentColor' : 'none'} className={cn(isFavorite && 'text-mark')} /> {t('Favorite')}
             </Button>
           </div>
           <p className="mt-1 max-w-[60ch] text-pretty"><Prose>{method.content.what}</Prose></p>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className={cn('inline-flex items-center gap-1.5', className)}><Icon aria-hidden className="size-3.5" />{label}</span>
-            <span className="text-muted">{kindLabels[method.kind]}</span>
+            <span className="text-muted">{describeKind(method)}</span>
             <code className="text-muted">{method.syntax}</code>
           </p>
           {!state.language.supports(method) && (
-            <p className="mt-3 border-l-2 border-mutate pl-3 text-sm">This browser does not have this method yet. Update it to run the example.</p>
+            <p className="mt-3 border-l-2 border-mutate pl-3 text-sm">{t('This browser does not have this method yet. Update it to run the example.')}</p>
           )}
         </header>
 
         {!prepared && method.requires && (
-          <div data-part className="border-l-2 border-accent pl-4">
+          <div data-part className="border-l-2 border-mark pl-4">
             <p className="max-w-[60ch]"><Prose>{method.requires.message}</Prose></p>
             <Button variant="primary" className="mt-3" onClick={() => onLoad(method.requires!.suggestion.source(state.value), method.id)}>
               {method.requires.suggestion.label}
@@ -70,8 +71,8 @@ export function MethodStage({ state, method, prepared, onChangeArguments, onLoad
         {prepared && method.params.length > 0 && (
           <div data-part>
             <div className="flex min-h-8 items-center justify-between">
-              <h2 className="text-sm font-medium">Arguments</h2>
-              {state.touched && <Button size="small" onClick={onReset}><RotateCcw aria-hidden /> Reset</Button>}
+              <h2 className="text-sm font-medium">{t('Arguments')}</h2>
+              {state.touched && <Button size="small" onClick={onReset}><RotateCcw aria-hidden /> {t('Reset')}</Button>}
             </div>
             <ArgumentControls
               params={method.params} drafts={state.drafts} target={state.value}
@@ -82,17 +83,17 @@ export function MethodStage({ state, method, prepared, onChangeArguments, onLoad
 
         {prepared && <div data-part>
           <div className="flex min-h-8 items-center gap-1 pb-2">
-            <h2 className="mr-auto text-sm font-medium">Code</h2>
-            {prepared.code && <CopyButton text={prepared.code} label="Copy the code" />}
+            <h2 className="mr-auto text-sm font-medium">{t('Code')}</h2>
+            {prepared.code && <CopyButton text={prepared.code} label={t('Copy the code')} />}
             <Button variant="primary" className="max-lg:hidden" onClick={onRun} disabled={!prepared.code || !state.parsed.ok} aria-keyshortcuts="Control+Enter Meta+Enter">
-              <Play aria-hidden fill="currentColor" /> Run
+              <Play aria-hidden fill="currentColor" /> {t('Run')}
               <kbd className="font-sans text-xs font-normal opacity-75">{isMac ? '⌘ ↵' : 'Ctrl ↵'}</kbd>
             </Button>
           </div>
           <div className="rounded-md border bg-panel p-4">
             {prepared.code
               ? <CodeBlock code={prepared.code} />
-              : <p className="text-sm text-muted">Correct the highlighted argument to see the code.</p>}
+              : <p className="text-sm text-muted">{t('Correct the highlighted argument to see the code.')}</p>}
           </div>
         </div>}
 

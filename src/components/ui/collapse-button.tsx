@@ -1,10 +1,10 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 import { Hint } from './hint'
 
 interface CollapseButtonProps {
-  /** What it collapses, such as "sidebar". */
-  subject: string
+  subject: 'sidebar' | 'method list'
   controls: string
   collapsed: boolean
   onToggle: () => void
@@ -12,7 +12,9 @@ interface CollapseButtonProps {
 }
 
 export function CollapseButton({ subject, controls, collapsed, onToggle, className }: CollapseButtonProps) {
-  const label = `${collapsed ? 'Expand' : 'Collapse'} ${subject}`
+  const label = subject === 'sidebar'
+    ? collapsed ? t('Expand sidebar') : t('Collapse sidebar')
+    : collapsed ? t('Expand method list') : t('Collapse method list')
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose
   return (
     <Hint label={label}>

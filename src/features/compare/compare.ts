@@ -3,6 +3,7 @@ import type { ArgumentChoices, LanguageDefinition, MethodDefinition } from '@/co
 import { displayName } from '@/features/explorer/Behavior'
 import { describeValue, shorten } from '@/features/inspector/ValueView'
 import { comparable } from '@/features/shell/route'
+import { t } from '@/i18n'
 
 /** What is written about a pair, whichever method comes first. */
 export function lookUp(language: LanguageDefinition, [a, b]: [MethodDefinition, MethodDefinition]) {
@@ -38,16 +39,16 @@ export function factsOf(language: LanguageDefinition, trials: [Trial, Trial]): F
   const each = (read: (trial: Trial) => string) => trials.map(read) as [string, string]
   const facts: Fact[] = [
     {
-      label: 'Returns', isCode: true,
+      label: t('Returns'), isCode: true,
       values: each(({ result }) => (result.status === 'ok' ? shorten(language.format(result.returned), 80) : result.error.name)),
     },
-    { label: 'Kind of result', values: each(({ result }) => (result.status === 'ok' ? describeValue(result.returned, language) : 'Error')) },
-    { label: 'Original', values: each(({ result }) => (result.mutated ? 'Changes' : result.stateChange ? 'Gets locked' : 'Stays the same')) },
+    { label: t('Kind of result'), values: each(({ result }) => (result.status === 'ok' ? describeValue(result.returned, language) : t('Error'))) },
+    { label: t('Original'), values: each(({ result }) => (result.mutated ? t('Changes') : result.stateChange ? t('Gets locked') : t('Stays the same'))) },
   ]
   // Sorting calls its callback as often as the browser likes, so only walks along the array are counted.
   const walks = trials.some(({ operation }) => operation.args.some((arg) => arg.kind === 'callback' && !arg.roles.includes('left')))
   if (walks) {
-    facts.push({ label: 'Callback runs', values: each(({ result }) => `${result.trace.length} ${result.trace.length === 1 ? 'time' : 'times'}`) })
+    facts.push({ label: t('Callback runs'), values: each(({ result }) => result.trace.length === 1 ? t('1 time') : t('{count} times', { count: result.trace.length })) })
   }
   return facts
 }

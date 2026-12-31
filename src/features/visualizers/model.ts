@@ -1,5 +1,6 @@
 import type { LanguageDefinition, MethodDefinition, VisualizerKind } from '@/core/types'
 import type { Run } from '@/features/playground/state'
+import { t } from '@/i18n'
 
 /** Longer runs would take minutes to watch, and every step works the same way. */
 export const MAX_STEPS = 24
@@ -94,28 +95,34 @@ export function narrate(visual: Visualization, position: number, show: (value: u
   const step = steps[position - 1]
   if (!step) {
     if (steps.length === 0) return explainNoSteps(visual, show)
-    if (visual.startsFromElement) return `There is no initial value, so ${call} starts with the first element, ${show(visual.input[0])}.`
-    if (visual.kind === 'accumulate') return `The accumulator starts as ${show(steps[0]!.accumulator)}, the initial value.`
-    return `${call} will visit the elements one by one, starting on the left.`
+    if (visual.startsFromElement) return t('There is no initial value, so {call} starts with the first element, {element}.', { call, element: show(visual.input[0]) })
+    if (visual.kind === 'accumulate') return t('The accumulator starts as {value}, the initial value.', { value: show(steps[0]!.accumulator) })
+    return t('{call} will visit the elements one by one, starting on the left.', { call })
   }
   const element = show(step.element)
-  const check = `The test gives ${show(step.returned)}`
-  if (visual.kind === 'transform') return `${element} becomes ${show(step.returned)} in the new array.`
-  if (visual.kind === 'accumulate') return `The callback returns ${show(step.returned)}, which becomes the new accumulator.`
-  if (visual.kind === 'select') return `${check}, so ${element} is ${step.returned ? 'kept' : 'left out'}.`
-  if (method.name === 'every') {
-    return step.returned ? `${check}, so ${call} keeps checking.` : `${check}, so ${call} stops and returns false.`
+  const result = show(step.returned)
+  if (visual.kind === 'transform') return t('{element} becomes {result} in the new array.', { element, result })
+  if (visual.kind === 'accumulate') return t('The callback returns {result}, which becomes the new accumulator.', { result })
+  if (visual.kind === 'select') {
+    return step.returned
+      ? t('The test gives {result}, so {element} is kept.', { result, element })
+      : t('The test gives {result}, so {element} is left out.', { result, element })
   }
-  if (!step.returned) return `${check}, so ${call} keeps looking.`
-  return `${check}, so ${call} stops and returns ${method.name === 'find' ? element : 'true'}.`
+  if (method.name === 'every') {
+    return step.returned
+      ? t('The test gives {result}, so {call} keeps checking.', { result, call })
+      : t('The test gives {result}, so {call} stops and returns {value}.', { result, call, value: 'false' })
+  }
+  if (!step.returned) return t('The test gives {result}, so {call} keeps looking.', { result, call })
+  return t('The test gives {result}, so {call} stops and returns {value}.', { result, call, value: method.name === 'find' ? element : 'true' })
 }
 
 function explainNoSteps(visual: Visualization, show: (value: unknown) => string): string {
   const call = `${visual.method.name}()`
   const returned = show(visual.returned)
   return visual.inputLength === 0
-    ? `The array is empty, so the callback never runs. ${call} returns ${returned}.`
-    : `There is only one element and no initial value, so the callback never runs. ${call} returns ${returned}.`
+    ? t('The array is empty, so the callback never runs. {call} returns {returned}.', { call, returned })
+    : t('There is only one element and no initial value, so the callback never runs. {call} returns {returned}.', { call, returned })
 }
 
 /** What to take away once the last step has been shown. */
@@ -123,13 +130,16 @@ export function summarize(visual: Visualization, show: (value: unknown) => strin
   const { method, steps, totalSteps, inputLength } = visual
   if (steps.length === 0) return ''
   const returned = show(visual.returned)
+  const call = `${method.name}()`
   if (isShortened(visual)) {
-    return `These are the first ${steps.length} of ${totalSteps} steps. The others work the same way, and ${method.name}() returns ${returned}.`
+    return t('These are the first {count} of {total} steps. The others work the same way, and {call} returns {returned}.', { count: steps.length, total: totalSteps, call, returned })
   }
   const unvisited = inputLength - totalSteps - (visual.startsFromElement ? 1 : 0)
   if (unvisited > 0) {
-    return `The answer was already known, so ${unvisited} ${unvisited === 1 ? 'element was' : 'elements were'} never checked.`
+    return unvisited === 1
+      ? t('The answer was already known, so 1 element was never checked.')
+      : t('The answer was already known, so {count} elements were never checked.', { count: unvisited })
   }
-  if (visual.kind === 'search') return `Every element was checked. ${method.name}() returns ${returned}.`
-  return `Finished. ${method.name}() returns ${returned}.`
+  if (visual.kind === 'search') return t('Every element was checked. {call} returns {returned}.', { call, returned })
+  return t('Finished. {call} returns {returned}.', { call, returned })
 }

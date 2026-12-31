@@ -1,6 +1,7 @@
 import type { Trial } from '@/core/engine/trial'
 import type { LanguageDefinition } from '@/core/types'
 import { createVisualization, statusAt } from '@/features/visualizers/model'
+import { msg } from '@/i18n'
 
 export interface Link {
   /** Position in the original array. */
@@ -34,13 +35,13 @@ export function mapTrace(trial: Trial, language: LanguageDefinition): TraceMap |
 
   const visual = createVisualization(trial, language)
   // Methods that only rearrange: each value is found again at its new place.
-  if (!visual) return map(output.flatMap((value, to) => (input.includes(value) ? [{ from: input.indexOf(value), to }] : [])), () => 'left out')
+  if (!visual) return map(output.flatMap((value, to) => (input.includes(value) ? [{ from: input.indexOf(value), to }] : [])), () => msg('left out'))
 
   const { kind, steps } = visual
-  if (kind === 'transform') return map(steps.map(({ index }) => ({ from: index, to: index })), () => 'skipped')
-  if (kind === 'accumulate') return map(input.map((_, from) => ({ from, to: 0 })), () => 'skipped')
-  if (kind === 'select') return map(steps.filter(({ returned }) => returned).map(({ index }, to) => ({ from: index, to })), () => 'left out')
+  if (kind === 'transform') return map(steps.map(({ index }) => ({ from: index, to: index })), () => msg('skipped'))
+  if (kind === 'accumulate') return map(input.map((_, from) => ({ from, to: 0 })), () => msg('skipped'))
+  if (kind === 'select') return map(steps.filter(({ returned }) => returned).map(({ index }, to) => ({ from: index, to })), () => msg('left out'))
   const match = steps.find(({ returned }) => returned)
   return map(match ? [{ from: match.index, to: 0 }] : [], (index) =>
-    statusAt(visual, steps.length, index) === 'skipped' ? 'not checked' : 'no match')
+    statusAt(visual, steps.length, index) === 'skipped' ? msg('not checked') : msg('no match'))
 }

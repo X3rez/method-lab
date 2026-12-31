@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { Switch } from '@/components/ui/switch'
 import { applyCompanions, derive, draftForPreset, presetsFor, type ArgumentDraft, type ArgumentDrafts } from '@/core/engine/arguments'
 import type { CallbackParam, CallbackPreset, ParamDefinition } from '@/core/types'
+import { t } from '@/i18n'
 
 interface ArgumentControlsProps {
   params: ParamDefinition[]
@@ -54,9 +55,9 @@ function Parameter({ param, enabled, onToggle, children }: ParameterProps) {
     <div role="group" aria-labelledby={id} className="py-3">
       <div className="flex items-center gap-2 text-sm">
         <code id={id} className="font-medium">{param.id}</code>
-        <span className="text-xs text-muted">{param.type}{param.optional && ', optional'}</span>
+        <span className="text-xs text-muted">{param.type}{param.optional && `, ${t('optional')}`}</span>
         {param.optional && (
-          <span className="ml-auto"><Switch checked={enabled} onCheckedChange={onToggle} aria-label={`Pass ${param.id}`} /></span>
+          <span className="ml-auto"><Switch checked={enabled} onCheckedChange={onToggle} aria-label={t('Pass {name}', { name: param.id })} /></span>
         )}
       </div>
       <p className="mt-0.5 mb-2 max-w-[65ch] text-sm text-muted"><Prose>{param.description}</Prose></p>
@@ -80,7 +81,7 @@ function CallbackControls({ param, draft, target, errors, onChange }: CallbackCo
 
   return (
     <div className="flex flex-wrap items-start gap-3">
-      <Field label="What it does" className="min-w-52 flex-[2]">
+      <Field label={t('What it does')} className="min-w-52 flex-[2]">
         {(field) => (
           <Select
             value={draft.presetId}
@@ -106,7 +107,7 @@ function CallbackControls({ param, draft, target, errors, onChange }: CallbackCo
                 <SelectTrigger {...field} className="font-mono" />
                 <SelectContent>
                   {derive(slot.options, target).map((option) => (
-                    <SelectItem key={option} value={option} className="font-mono">{option}</SelectItem>
+                    <SelectItem key={option} value={option} className="font-mono">{slot.optionLabels?.[option] ?? option}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>

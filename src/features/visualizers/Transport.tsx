@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import { RadioGroup } from 'radix-ui'
 import { Button } from '@/components/ui/button'
+import { t } from '@/i18n'
 import type { Speed } from './useStepper'
 
 interface TransportProps {
@@ -23,19 +24,19 @@ export function Transport({ position, total, playing, speed, onToggle, onGoTo, o
       <div className="flex items-center gap-1">
         <Button variant="outline" className="w-24 max-md:w-24 @max-[17rem]:w-10" onClick={onToggle}>
           {playing ? <Pause aria-hidden fill="currentColor" /> : finished ? <RotateCcw aria-hidden /> : <Play aria-hidden fill="currentColor" />}
-          <span className="@max-[17rem]:sr-only">{playing ? 'Pause' : finished ? 'Replay' : 'Play'}</span>
+          <span className="@max-[17rem]:sr-only">{playing ? t('Pause') : finished ? t('Replay') : t('Play')}</span>
         </Button>
-        <Button className={square} aria-label="Previous step" disabled={position === 0} onClick={() => onGoTo(position - 1)}><ChevronLeft aria-hidden /></Button>
-        <Button className={square} aria-label="Next step" disabled={finished} onClick={() => onGoTo(position + 1)}><ChevronRight aria-hidden /></Button>
+        <Button className={square} aria-label={t('Previous step')} disabled={position === 0} onClick={() => onGoTo(position - 1)}><ChevronLeft aria-hidden /></Button>
+        <Button className={square} aria-label={t('Next step')} disabled={finished} onClick={() => onGoTo(position + 1)}><ChevronRight aria-hidden /></Button>
       </div>
       <input
-        type="range" min={0} max={total} value={position} aria-label="Step"
-        aria-valuetext={position === 0 ? 'Before the first step' : `Step ${position} of ${total}`}
+        type="range" min={0} max={total} value={position} aria-label={t('Step')}
+        aria-valuetext={position === 0 ? t('Before the first step') : t('Step {position} of {total}', { position, total })}
         onChange={(event) => onGoTo(event.target.valueAsNumber)}
-        className="order-last h-8 min-w-0 basis-full cursor-pointer rounded-sm accent-accent @md:order-none @md:flex-1 @md:basis-0"
+        className="order-last h-8 min-w-0 basis-full cursor-pointer rounded-sm accent-mark @md:order-none @md:flex-1 @md:basis-0"
       />
       <RadioGroup.Root
-        aria-label="Speed" orientation="horizontal" value={String(speed)} className="ml-auto flex"
+        aria-label={t('Speed')} orientation="horizontal" value={String(speed)} className="ml-auto flex"
         onValueChange={(value) => onSpeed(Number(value) as Speed)}
       >
         {speeds.map((option) => (

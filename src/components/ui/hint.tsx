@@ -21,7 +21,7 @@ export function Hint({ label, enabled = true, className, children }: HintProps) 
       <Tooltip.Portal>
         <Tooltip.Content
           side="right" sideOffset={8} aria-hidden
-          className={cn('z-50 rounded-sm border bg-raised px-2 py-1 text-xs text-ink shadow-[0_8px_24px_rgb(0_0_0/0.5)] select-none max-md:hidden', className)}
+          className={cn('z-50 rounded-sm border bg-raised px-2 py-1 text-xs text-ink shadow-(--shadow-menu) select-none max-md:hidden', className)}
         >
           {label}
         </Tooltip.Content>

@@ -1,4 +1,5 @@
 import type { ParseError, ParseListResult, ParseResult } from '@/core/types'
+import { getLocale, t } from '@/i18n'
 import { detectType } from './detect'
 
 /**
@@ -68,17 +69,17 @@ class Reader {
 
   value(depth: number): unknown {
     this.skipSpace()
-    if (depth > MAX_DEPTH) this.fail(`Nesting is limited to ${MAX_DEPTH} levels`, { reason: 'unsupported' })
+    if (depth > MAX_DEPTH) this.fail(t('Nesting is limited to {count} levels', { count: MAX_DEPTH }), { reason: 'unsupported' })
     const char = this.current
     if (char === '[') return this.array(depth)
     if (char === '{') return this.object(depth)
     if (char === '"' || char === "'" || char === '`') return this.string()
     if (/[\d.+-]/.test(char)) return this.number()
     if (/[\p{L}_$]/u.test(char)) return this.word()
-    if (this.done) this.fail('A value is missing here')
-    if (char === '(') this.fail('Parentheses are not part of a plain value', { hint: 'Enter only the value itself.' })
-    return this.fail(`"${char}" can't start a value`, {
-      hint: 'Start with a quote, a number, [ or {.',
+    if (this.done) this.fail(t('A value is missing here'))
+    if (char === '(') this.fail(t('Parentheses are not part of a plain value'), { hint: t('Enter only the value itself.') })
+    return this.fail(t('"{char}" cannot start a value', { char }), {
+      hint: t('Start with a quote, a number, [ or {.'),
     })
   }
 
@@ -90,20 +91,20 @@ class Reader {
 
     const lookalike = LOOKALIKES[word]
     if (lookalike) {
-      this.fail(`JavaScript writes this as ${lookalike}`, {
-        from, to: this.position, fix: { label: `Use ${lookalike}`, source: replaceWith(lookalike) },
+      this.fail(t('JavaScript writes this as {word}', { word: lookalike }), {
+        from, to: this.position, fix: { label: t('Use {word}', { word: lookalike }), source: replaceWith(lookalike) },
       })
     }
     if (['function', 'new', 'const', 'let', 'var', 'class', 'async'].includes(word)) {
-      this.fail('Enter a value, not a statement', {
+      this.fail(t('Enter a value, not a statement'), {
         reason: 'unsupported', from, to: this.position,
-        hint: 'MethodLab writes the surrounding code for you.',
+        hint: t('MethodLab writes the surrounding code for you.'),
       })
     }
-    return this.fail(`Text needs quotes: "${word}"`, {
+    return this.fail(t('Text needs quotes: "{word}"', { word }), {
       from, to: this.position,
-      hint: 'Without quotes, JavaScript looks for a variable with that name.',
-      fix: { label: `Wrap ${word} in quotes`, source: replaceWith(JSON.stringify(word)) },
+      hint: t('Without quotes, JavaScript looks for a variable with that name.'),
+      fix: { label: t('Wrap {word} in quotes', { word }), source: replaceWith(JSON.stringify(word)) },
     })
   }
 
@@ -118,18 +119,18 @@ class Reader {
       const text =
         this.match(/0[xX][\da-fA-F]+(?:_[\da-fA-F]+)*|0[bB][01]+(?:_[01]+)*|0[oO][0-7]+(?:_[0-7]+)*/y) ||
         this.match(/(?:\d+(?:_\d+)*(?:\.(?:\d+(?:_\d+)*)?)?|\.\d+(?:_\d+)*)(?:[eE][+-]?\d+)?/y)
-      if (!text) this.fail('This is not a complete number', { from, to: this.position + 1 })
+      if (!text) this.fail(t('This is not a complete number'), { from, to: this.position + 1 })
       if (/^0\d/.test(text)) {
-        this.fail("Numbers can't start with an extra zero", { from, to: this.position })
+        this.fail(t('Numbers cannot start with an extra zero'), { from, to: this.position })
       }
       result = Number(text.replaceAll('_', ''))
     }
     if (this.current === 'n') {
-      this.fail('BigInt values are not supported yet', { reason: 'unsupported', from, to: this.position + 1 })
+      this.fail(t('BigInt values are not supported yet'), { reason: 'unsupported', from, to: this.position + 1 })
     }
     if (/[\p{L}\p{N}_$]/u.test(this.current)) {
-      this.fail('A number is followed directly by text', {
-        from, to: this.position + 1, hint: 'If this is text, wrap it in quotes.',
+      this.fail(t('A number is followed directly by text'), {
+        from, to: this.position + 1, hint: t('If this is text, wrap it in quotes.'),
       })
     }
     return sign === '-' ? -result : result
@@ -143,10 +144,10 @@ class Reader {
     for (;;) {
       if (this.done || (quote !== '`' && /[\n\r]/.test(this.current))) {
         const at = this.position
-        this.fail(`This text is missing its closing ${quote}`, {
+        this.fail(t('This text is missing its closing {quote}', { quote }), {
           from, to: at,
           ...(this.done && {
-            fix: { label: 'Close the quote', source: this.source + quote },
+            fix: { label: t('Close the quote'), source: this.source + quote },
           }),
         })
       }
@@ -156,8 +157,8 @@ class Reader {
         return text
       }
       if (quote === '`' && char === '$' && this.source[this.position + 1] === '{') {
-        this.fail('Template expressions are not supported', {
-          reason: 'unsupported', to: this.position + 2, hint: 'Write the finished text instead.',
+        this.fail(t('Template expressions are not supported'), {
+          reason: 'unsupported', to: this.position + 2, hint: t('Write the finished text instead.'),
         })
       }
       this.position += 1
@@ -173,7 +174,7 @@ class Reader {
     if (char === 'x' || char === 'u') {
       const digits = char === 'x' ? this.match(/[\da-fA-F]{2}/y) : this.match(/[\da-fA-F]{4}|\{[\da-fA-F]{1,6}\}/y)
       const code = parseInt(digits.replace(/[{}]/g, ''), 16)
-      if (!digits || code > 0x10ffff) this.fail('This escape sequence is incomplete', { from, to: this.position })
+      if (!digits || code > 0x10ffff) this.fail(t('This escape sequence is incomplete'), { from, to: this.position })
       return digits.startsWith('{') ? String.fromCodePoint(code) : String.fromCharCode(code)
     }
     return ESCAPES[char] ?? char
@@ -189,15 +190,15 @@ class Reader {
         this.position += 1
         return items
       }
-      if (this.done) this.fail('This array is missing its closing ]', { from, to: from + 1 })
+      if (this.done) this.unclosed(']', from)
       if (this.current === ',') {
-        this.fail('There is an empty slot in this array', { hint: 'Remove the extra comma, or write undefined.' })
+        this.fail(t('There is an empty slot in this array'), { hint: t('Remove the extra comma, or write undefined.') })
       }
       if (this.source.startsWith('...', this.position)) {
-        this.fail('Spread is not supported here', { reason: 'unsupported', to: this.position + 3 })
+        this.fail(t('Spread is not supported here'), { reason: 'unsupported', to: this.position + 3 })
       }
       items.push(this.value(depth + 1))
-      this.separator(']', 'array', from)
+      this.separator(']', from)
     }
   }
 
@@ -211,18 +212,18 @@ class Reader {
         this.position += 1
         return result
       }
-      if (this.done) this.fail('This object is missing its closing }', { from, to: from + 1 })
+      if (this.done) this.unclosed('}', from)
       const key = this.key()
       this.skipSpace()
       if (this.current !== ':') {
-        this.fail(`The property "${key}" needs a value`, { hint: 'Write a colon and then the value, like name: "Ada".' })
+        this.fail(t('The property "{key}" needs a value', { key }), { hint: t('Write a colon and then the value, like name: "Ada".') })
       }
       this.position += 1
       // defineProperty keeps a "__proto__" key as ordinary data.
       Object.defineProperty(result, key, {
         value: this.value(depth + 1), configurable: true, enumerable: true, writable: true,
       })
-      this.separator('}', 'object', from)
+      this.separator('}', from)
     }
   }
 
@@ -232,22 +233,27 @@ class Reader {
     if (/\d/.test(char)) return String(this.number())
     const name = this.match(/[\p{L}_$][\p{L}\p{N}_$]*/uy)
     if (!name) {
-      this.fail('A property name is expected here', {
-        hint: char === '[' || char === '.' ? 'Computed names and spread are not supported.' : 'Use a name like age or "age".',
+      this.fail(t('A property name is expected here'), {
+        hint: char === '[' || char === '.' ? t('Computed names and spread are not supported.') : t('Use a name like age or "age".'),
       })
     }
     return name
   }
 
-  private separator(close: string, kind: string, from: number) {
+  private unclosed(close: ']' | '}', from: number): never {
+    const message = close === ']' ? t('This array is missing its closing ]') : t('This object is missing its closing }')
+    this.fail(message, { from, to: from + 1 })
+  }
+
+  private separator(close: ']' | '}', from: number) {
     this.skipSpace()
     if (this.current === ',') {
       this.position += 1
       return
     }
     if (this.current === close) return
-    if (this.done) this.fail(`This ${kind} is missing its closing ${close}`, { from, to: from + 1 })
-    this.fail('A comma is missing before this', { hint: 'Separate values with commas.' })
+    if (this.done) this.unclosed(close, from)
+    this.fail(t('A comma is missing before this'), { hint: t('Separate values with commas.') })
   }
 }
 
@@ -258,12 +264,12 @@ function toError(error: unknown): ParseError {
 
 function checkSource(source: string): ParseError | null {
   if (source.trim() === '') {
-    return { reason: 'empty', message: 'Write a value to see its methods', from: 0, to: 0 }
+    return { reason: 'empty', message: t('Write a value to see its methods'), from: 0, to: 0 }
   }
   if (source.length > MAX_LENGTH) {
     return {
       reason: 'unsupported', from: 0, to: 0,
-      message: `Values are limited to ${MAX_LENGTH.toLocaleString('en')} characters`,
+      message: t('Values are limited to {count} characters', { count: MAX_LENGTH.toLocaleString(getLocale()) }),
     }
   }
   return null
@@ -289,10 +295,10 @@ export function parse(source: string): ParseResult {
     }
     if (!reader.done) {
       const isCall = reader.current === '.'
-      reader.fail(isCall ? 'Enter only the value, without a method call' : 'There is something after the value', {
+      reader.fail(isCall ? t('Enter only the value, without a method call') : t('There is something after the value'), {
         reason: isCall ? 'unsupported' : 'syntax', from: end, to: source.length,
-        hint: isCall ? 'Pick the method from the list below.' : 'Enter one value at a time. Operators are not evaluated.',
-        fix: { label: 'Keep only the value', source: source.slice(0, end).trimEnd() },
+        hint: isCall ? t('Pick the method from the list below.') : t('Enter one value at a time. Operators are not evaluated.'),
+        fix: { label: t('Keep only the value'), source: source.slice(0, end).trimEnd() },
       })
     }
     const typeId = detectType(value)
@@ -300,8 +306,8 @@ export function parse(source: string): ParseResult {
       return {
         ok: false,
         error: {
-          reason: 'unsupported', from: 0, to: source.length, message: 'undefined means "no value", so there is nothing to explore',
-          hint: 'Try null to see how JavaScript treats an empty value.',
+          reason: 'unsupported', from: 0, to: source.length, message: t('undefined means "no value", so there is nothing to explore'),
+          hint: t('Try null to see how JavaScript treats an empty value.'),
         },
       }
     }
@@ -313,9 +319,9 @@ export function parse(source: string): ParseResult {
       return {
         ok: false,
         error: {
-          reason: 'syntax', from: 0, to: source.length, message: 'Text needs quotes around it',
-          hint: 'Without quotes, JavaScript reads this as code.',
-          fix: { label: 'Wrap in quotes', source: JSON.stringify(text) },
+          reason: 'syntax', from: 0, to: source.length, message: t('Text needs quotes around it'),
+          hint: t('Without quotes, JavaScript reads this as code.'),
+          fix: { label: t('Wrap in quotes'), source: JSON.stringify(text) },
         },
       }
     }
@@ -331,7 +337,7 @@ export function parseList(source: string): ParseListResult {
   try {
     const values = [reader.value(0)]
     for (reader.skipSpace(); !reader.done; reader.skipSpace()) {
-      if (reader.current !== ',') reader.fail('Separate values with commas')
+      if (reader.current !== ',') reader.fail(t('Separate values with commas'))
       reader.position += 1
       values.push(reader.value(0))
     }

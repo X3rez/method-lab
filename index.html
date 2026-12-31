@@ -6,6 +6,12 @@
     <meta name="description" content="Write a value, pick a method and see what JavaScript really does with it." />
     <meta name="theme-color" content="#121413" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Before the first paint, so the page never flashes in the other theme.
+      try {
+        if (localStorage.getItem('methodlab:v1:theme') === '"light"') document.documentElement.dataset.theme = 'light'
+      } catch {}
+    </script>
     <title>MethodLab</title>
   </head>
   <body>

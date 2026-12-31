@@ -8,6 +8,7 @@ import type { LanguageDefinition, MethodDefinition } from '@/core/types'
 import { duration, enter } from '@/design/motion'
 import { BehaviorIcon, displayName } from '@/features/explorer/Behavior'
 import type { Library } from '@/features/library/useLibrary'
+import { t } from '@/i18n'
 import { searchMethods } from './searchMethods'
 
 interface SearchDialogProps {
@@ -32,11 +33,11 @@ export function SearchDialog({ open, onOpenChange, language, library, onSelect, 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-(--backdrop)" />
         <Dialog.Content
           aria-describedby={undefined}
           ref={enterOnce}
-          className="fixed inset-x-2 top-2 z-50 mx-auto flex max-h-[calc(100dvh-1rem)] max-w-xl flex-col overflow-hidden rounded-md border bg-raised shadow-[0_24px_64px_rgb(0_0_0/0.6)] outline-none md:top-[12vh] md:max-h-[min(32rem,76vh)]"
+          className="fixed inset-x-2 top-2 z-50 mx-auto flex max-h-[calc(100dvh-1rem)] max-w-xl flex-col overflow-hidden rounded-md border bg-raised shadow-(--shadow-dialog) outline-none md:top-[12vh] md:max-h-[min(32rem,76vh)]"
           onOpenAutoFocus={() => { picked.current = false }}
           onCloseAutoFocus={(event) => {
             if (!picked.current) return
@@ -44,7 +45,7 @@ export function SearchDialog({ open, onOpenChange, language, library, onSelect, 
             onPicked()
           }}
         >
-          <Dialog.Title className="sr-only">Search methods</Dialog.Title>
+          <Dialog.Title className="sr-only">{t('Search methods')}</Dialog.Title>
           <Results
             language={language} library={library} onClose={close}
             onSelect={(methodId) => { picked.current = true; onSelect(methodId); close() }}
@@ -76,7 +77,7 @@ function Results({ language, library, onSelect, onClose }: ResultsProps) {
         <span className="flex items-center gap-1.5">
           <code className="font-medium">{displayName(method)}</code>
           <span className="sr-only">{method.typeId}</span>
-          {library.isFavorite(method.id) && <Star aria-label="favorite" fill="currentColor" className="size-3 text-accent" />}
+          {library.isFavorite(method.id) && <Star aria-label={t('favorite')} fill="currentColor" className="size-3 text-mark" />}
         </span>
         <span className="block truncate text-muted"><Prose>{method.content.what}</Prose></span>
       </span>
@@ -85,24 +86,24 @@ function Results({ language, library, onSelect, onClose }: ResultsProps) {
   )
 
   return (
-    <Command shouldFilter={false} loop label="Search methods">
+    <Command shouldFilter={false} loop label={t('Search methods')}>
       <div className="flex items-center border-b pr-2">
         <CommandInput
-          value={query} placeholder="Name or purpose"
+          value={query} placeholder={t('Name or purpose')}
           onValueChange={(value) => { setQuery(value); list.current?.scrollTo({ top: 0 }) }}
         />
-        <Button size="small" onClick={onClose}>Close</Button>
+        <Button size="small" onClick={onClose}>{t('Close')}</Button>
       </div>
       <p role="status" className={isEmpty || matches.length > 0 ? 'sr-only' : 'p-6 text-center text-sm text-muted'}>
         {isEmpty ? '' : matches.length > 0
-          ? `${matches.length} ${matches.length === 1 ? 'method' : 'methods'} found`
-          : `No method matches “${query.trim()}”. Try what you want to do, such as “remove spaces”.`}
+          ? matches.length === 1 ? t('1 method found') : t('{count} methods found', { count: matches.length })
+          : t('No method matches “{query}”. Try what you want to do, such as “remove spaces”.', { query: query.trim() })}
       </p>
       <CommandList ref={list}>
         {isEmpty ? (
           <>
-            {library.favorites.length > 0 && <CommandGroup heading="Favorites">{library.favorites.map((method) => row(method, 'favorite'))}</CommandGroup>}
-            {library.recent.length > 0 && <CommandGroup heading="Recently explored">{library.recent.map((method) => row(method, 'recent'))}</CommandGroup>}
+            {library.favorites.length > 0 && <CommandGroup heading={t('Favorites')}>{library.favorites.map((method) => row(method, 'favorite'))}</CommandGroup>}
+            {library.recent.length > 0 && <CommandGroup heading={t('Recently explored')}>{library.recent.map((method) => row(method, 'recent'))}</CommandGroup>}
             {language.types.filter(({ defaultMethodId }) => defaultMethodId).map((type) => (
               <CommandGroup key={type.id} heading={type.label}>
                 {language.methods.filter(({ typeId }) => typeId === type.id).map((method) => row(method, 'all'))}

@@ -347,6 +347,7 @@ const left = param('left')
 const right = param('right')
 const directionSlot: SlotDefinition = {
   id: 'direction', label: 'Direction', kind: 'choice', options: ['Ascending', 'Descending'], initial: 'Ascending',
+  optionLabels: { Ascending: 'Ascending', Descending: 'Descending' },
 }
 
 export const comparePresets: CallbackPreset[] = [

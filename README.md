@@ -20,7 +20,19 @@ User input is parsed as literal values and never executed. Callbacks are small e
 
 The step-by-step visualizers in `src/features/visualizers` replay the callback calls the engine recorded. To give a method one, set `visualizer` in its definition.
 
-Favorites, recent methods, the last value of each type and the open method are saved in the browser's localStorage. Nothing leaves the device. The address (`#array.map`) links to a method. Without one, the home page opens.
+Favorites, recent methods, the last value of each type and the open method are saved in the browser's localStorage. The interface language and the theme are saved there too. Nothing leaves the device. The address (`#array.map`) links to a method. Without one, the home page opens.
+
+## Languages of the interface
+
+The interface is in English and Spanish. It follows the browser until the user picks one. Code, method names and example values stay the same in both.
+
+- Interface texts go through `t('English text')`. Its Spanish version is in `src/i18n/es.ts`, with the English text as the key. Pass `t()` a literal, because a test looks for them in the source.
+- Explanations, comparisons, challenges and search words in Spanish are in `src/languages/javascript/es`, which is only loaded when needed.
+- `npm test` fails if any text is missing, left over, or mentions different code than the English one.
+
+## Themes
+
+Dark is the default. The light theme only overrides variables in `src/design/index.css`. Use `accent` for filled surfaces, and `mark` for yellow text, icons and lines, which needs a darker tone on light backgrounds.
 
 ## Comparisons and challenges
 
@@ -30,7 +42,7 @@ The six runs on the home page are in `demo.ts`, next to them. Every line in that
 
 ## Adding a method
 
-Every method also needs search words in `content/keywords.ts`; a test fails if they are missing. A new category needs an icon in `src/features/explorer/categoryIcons.ts`, also covered by a test.
+Every method also needs search words in `content/keywords.ts`, and its explanation and search words in Spanish in `es`. A test fails if they are missing. A new category needs an icon in `src/features/explorer/categoryIcons.ts`, also covered by a test.
 
 1. Add its explanation to `src/languages/javascript/content`.
 2. Add its definition to `src/languages/javascript/methods/index.ts`.

@@ -1,5 +1,6 @@
 import { Check, Copy, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { t } from '@/i18n'
 import { Button } from './ui/button'
 
 export function CopyButton({ text, label }: { text: string; label: string }) {
@@ -24,7 +25,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   return (
     <Button size="small" onClick={copy} aria-label={label}>
       <Icon aria-hidden />
-      <span aria-live="polite">{{ idle: 'Copy', copied: 'Copied', failed: 'Copy blocked' }[status]}</span>
+      <span aria-live="polite">{{ idle: t('Copy'), copied: t('Copied'), failed: t('Copy blocked') }[status]}</span>
     </Button>
   )
 }

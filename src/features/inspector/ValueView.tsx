@@ -1,12 +1,13 @@
 import type { LanguageDefinition } from '@/core/types'
 import { cellClass, tones, type Tone } from '@/components/valueCell'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 
 const MAX_CELLS = 60
 const MAX_TEXT = 2000
 
 export function shorten(text: string, max: number) {
-  return text.length > max ? `${text.slice(0, max)}… (${text.length - max} more characters)` : text
+  return text.length > max ? `${text.slice(0, max)}… (${t('{count} more characters', { count: text.length - max })})` : text
 }
 
 
@@ -33,7 +34,7 @@ export function ValueView({ value, language, tone = 'plain' }: ValueViewProps) {
             <span aria-hidden className="mt-0.5 block text-center font-mono text-xs text-muted">{index}</span>
           </li>
         ))}
-        {hidden > 0 && <li className="self-center text-sm text-muted">and {hidden} more</li>}
+        {hidden > 0 && <li className="self-center text-sm text-muted">{t('and {count} more', { count: hidden })}</li>}
       </ol>
     )
   }
@@ -60,7 +61,7 @@ export function ValueView({ value, language, tone = 'plain' }: ValueViewProps) {
 }
 
 export function describeValue(value: unknown, language: LanguageDefinition): string {
-  if (Array.isArray(value)) return `Array, ${value.length} ${value.length === 1 ? 'element' : 'elements'}`
+  if (Array.isArray(value)) return value.length === 1 ? t('Array, 1 element') : t('Array, {count} elements', { count: value.length })
   const parsed = language.types.find(({ id }) => id === (value === null ? 'null' : typeof value))
-  return parsed?.label ?? 'No value'
+  return parsed?.label ?? t('No value')
 }

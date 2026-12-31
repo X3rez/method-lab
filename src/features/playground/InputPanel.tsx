@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import type { DataTypeDefinition, ParseResult } from '@/core/types'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 
 /** The editor is a third of the app's code, so the value shows at once and the editor takes over when it is ready. */
 const CodeEditor = lazy(() => import('@/components/editor/CodeEditor').then((module) => ({ default: module.CodeEditor })))
@@ -29,10 +30,10 @@ export function InputPanel({ source, parsed, types, onEdit, onLoad }: InputPanel
   return (
     <section data-enter aria-labelledby="input-title" className="min-w-0 border-b bg-panel md:[grid-area:input]">
       <div className="flex min-h-11 items-center gap-1 pr-2 pl-5 max-md:pl-4">
-        <h2 id="input-title" className="mr-auto text-sm font-medium">Your value</h2>
+        <h2 id="input-title" className="mr-auto text-sm font-medium">{t('Your value')}</h2>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="small">Examples <ChevronDown aria-hidden /></Button>
+            <Button size="small">{t('Examples')} <ChevronDown aria-hidden /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             {types.map((group) => (
@@ -49,14 +50,14 @@ export function InputPanel({ source, parsed, types, onEdit, onLoad }: InputPanel
           </DropdownMenuContent>
         </DropdownMenu>
         <Button size="small" disabled={source === ''} onClick={() => { onEdit(''); editor.current?.focus() }}>
-          <Eraser aria-hidden /> Clear
+          <Eraser aria-hidden /> {t('Clear')}
         </Button>
       </div>
 
       <div className="max-h-[min(11rem,30dvh)] overflow-y-auto px-5 pb-2 max-md:px-4 max-md:[--editor-size:1rem]">
         <Suspense fallback={<CodeBlock code={source} className="min-h-6 text-[length:var(--editor-size,0.875rem)]" />}>
         <CodeEditor
-          ref={editor} value={source} onChange={onEdit} label="JavaScript value" describedBy="input-status"
+          ref={editor} value={source} onChange={onEdit} label={t('JavaScript value')} describedBy="input-status"
           problem={isMistake ? error : null} invalid={isMistake}
         />
         </Suspense>
@@ -66,14 +67,14 @@ export function InputPanel({ source, parsed, types, onEdit, onLoad }: InputPanel
         <p id="input-status" role="status" className="min-w-0">
           {type && (
             <span className="text-muted">
-              Detected <code className="text-ink">{type.glyph}</code> <span className="font-medium text-ink">{type.label}</span>
+              {t('Detected')} <code className="text-ink">{type.glyph}</code> <span className="font-medium text-ink">{type.label}</span>
             </span>
           )}
           {error && (
             <>
               <span className={cn(isMistake ? 'text-mutate' : 'text-muted')}>{error.message}.</span>
               {error.hint && <span className="text-muted"> {error.hint}</span>}
-              <span className="text-muted"> Showing your last valid value until then.</span>
+              <span className="text-muted"> {t('Showing your last valid value until then.')}</span>
             </>
           )}
         </p>

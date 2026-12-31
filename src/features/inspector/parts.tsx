@@ -2,6 +2,7 @@ import { isSame } from '@/core/engine/equality'
 import type { ExecutionResult } from '@/core/types'
 import type { Tone } from '@/components/valueCell'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 
 /** Marks the positions or properties that a run changed in place. */
 export const changedCells = ({ original, targetAfter }: ExecutionResult) => (key: string | number): Tone => {
@@ -9,6 +10,8 @@ export const changedCells = ({ original, targetAfter }: ExecutionResult) => (key
   const after = Object(targetAfter) as Record<string | number, unknown>
   return Object.hasOwn(before, key) && isSame(before[key], after[key]) ? 'plain' : 'mutate'
 }
+
+export const countLines = (count: number) => (count === 1 ? t('1 line') : t('{count} lines', { count }))
 
 interface HeadingProps {
   title: string

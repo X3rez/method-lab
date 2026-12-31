@@ -1,14 +1,26 @@
 import type { MethodDefinition } from '@/core/types'
+import { getLocale } from '@/i18n'
 
 /** Words that carry no meaning in a question such as "how to get the last element". */
-const FILLER = new Set('a an and by do does from get how i in into is it my of on or some the to with'.split(' '))
+const FILLER = {
+  en: new Set('a an and by do does from get how i in into is it my of on or some the to with'.split(' ')),
+  es: new Set('a al como con de del el en es la las lo los me mi o obtener para por que se su un una uno y'.split(' ')),
+}
+
+/** Accents are easy to leave out, so they never decide a match. */
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** Splits camelCase as well, so "case" finds toUpperCase. */
 const words = (text: string) =>
-  text.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  plain(text.replace(/([a-z])([A-Z])/g, '$1 $2')).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
 
-/** Rough English word stem: sorting, sorted and sorts all become sort. */
-const stem = (word: string) => (word.length > 4 ? word.replace(/(ing|ed|es|s)$/, '') : word)
+const ENDINGS = {
+  en: /(ing|ed|es|s)$/,
+  es: /(ando|iendo|ad[ao]s?|id[ao]s?|ar|er|ir|[aeo]s|[aeo])$/,
+}
+
+/** Rough word stem: sorting, sorted and sorts all become sort. */
+const stem = (word: string) => (word.length > 4 ? word.replace(ENDINGS[getLocale()], '') : word)
 
 /** How strongly one query word matches a list of words, from 0 to 1. */
 function closeness(token: string, candidates: string[]): number {
@@ -40,7 +52,7 @@ function score(method: MethodDefinition, tokens: string[], phrase: string): numb
     total += best
   }
   // "last element" as a phrase says more than its words on their own.
-  if (tokens.length > 1 && ` ${method.keywords} `.includes(` ${tokens.join(' ')} `)) total += 30
+  if (tokens.length > 1 && ` ${plain(method.keywords)} `.includes(` ${tokens.join(' ')} `)) total += 30
   // Keywords start with the most typical one, which settles ties.
   if (closeness(tokens[0]!, words(method.keywords).slice(0, 1)) > 0) total += 5
   if (name === phrase) total += 200
@@ -50,8 +62,8 @@ function score(method: MethodDefinition, tokens: string[], phrase: string): numb
 
 /** Finds methods by name or by what they are for, best match first. */
 export function searchMethods(methods: MethodDefinition[], query: string): MethodDefinition[] {
-  const all = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-  const meaningful = all.filter((token) => !FILLER.has(token))
+  const all = plain(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const meaningful = all.filter((token) => !FILLER[getLocale()].has(token))
   const tokens = meaningful.length > 0 ? meaningful : all
   if (tokens.length === 0) return []
   // "Array.isArray()" and ".map(" should both work, so the owner is optional.

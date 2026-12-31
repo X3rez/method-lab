@@ -1,5 +1,6 @@
 import { cellClass } from '@/components/valueCell'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 import { Cell, EmptyCell, Lane } from './Lane'
 import { outcomeAt, type Visualization } from './model'
 
@@ -25,13 +26,13 @@ const hasLongElements = ({ visual, show }: OutcomeProps) => visual.input.some((v
 
 function NewArray({ visual, position, show }: OutcomeProps) {
   return (
-    <Lane title="New array">
+    <Lane title={t('New array')}>
       <ol className={rowClass}>
         {visual.input.map((_, i) => (
           <li key={i} className="max-w-full min-w-0">
             {i < position
               ? <Cell tone="fresh" fly={i === position - 1 ? 'result' : undefined}>{show(visual.steps[i]!.returned)}</Cell>
-              : <EmptyCell label="empty" />}
+              : <EmptyCell label={t('empty')} />}
           </li>
         ))}
       </ol>
@@ -55,8 +56,8 @@ function KeptAndLeftOut(props: OutcomeProps) {
   )
   return (
     <div className={cn('grid gap-4', hasLongElements(props) ? '@lg:grid-cols-2' : 'grid-cols-2')}>
-      <Lane title="Kept in the new array">{lane(true)}</Lane>
-      <Lane title="Left out">{lane(false)}</Lane>
+      <Lane title={t('Kept in the new array')}>{lane(true)}</Lane>
+      <Lane title={t('Left out')}>{lane(false)}</Lane>
     </div>
   )
 }
@@ -66,10 +67,10 @@ function Answer({ visual, position, show }: OutcomeProps) {
   const step = visual.steps[position - 1]
   const isElement = visual.method.name === 'find' && !!step?.returned
   return (
-    <Lane title={`What ${visual.method.name}() returns`}>
+    <Lane title={t('What {method}() returns', { method: visual.method.name })}>
       {outcome.decided
         ? <span data-verdict={isElement ? undefined : true} className="block"><Cell tone="fresh" fly={isElement ? 'result' : undefined}>{show(outcome.value)}</Cell></span>
-        : <EmptyCell label="not decided yet" />}
+        : <EmptyCell label={t('not decided yet')} />}
     </Lane>
   )
 }
@@ -82,18 +83,18 @@ function Accumulators(props: OutcomeProps) {
   return (
     <div className="space-y-4">
       <div className={cn('grid gap-3', hasLongElements(props) ? '@lg:grid-cols-[1fr_2fr_1fr]' : 'grid-cols-3')}>
-        <Lane title="Accumulator"><Cell fly="accumulator">{show(step ? step.accumulator : start)}</Cell></Lane>
-        <Lane title="Current element">{step ? <Cell fly="element">{show(step.element)}</Cell> : <EmptyCell label="none yet" />}</Lane>
-        <Lane title="New accumulator">
-          {step ? <span data-verdict data-updated className="block"><Cell tone="fresh">{show(step.returned)}</Cell></span> : <EmptyCell label="none yet" />}
+        <Lane title={t('Accumulator')}><Cell fly="accumulator">{show(step ? step.accumulator : start)}</Cell></Lane>
+        <Lane title={t('Current element')}>{step ? <Cell fly="element">{show(step.element)}</Cell> : <EmptyCell label={t('none yet')} />}</Lane>
+        <Lane title={t('New accumulator')}>
+          {step ? <span data-verdict data-updated className="block"><Cell tone="fresh">{show(step.returned)}</Cell></span> : <EmptyCell label={t('none yet')} />}
         </Lane>
       </div>
-      <Lane title="Accumulator after each step">
+      <Lane title={t('Accumulator after each step')}>
         <ol className={rowClass}>
           {[start, ...steps.slice(0, position).map(({ returned }) => returned)].map((value, i) => (
             <li key={i} className="max-w-full min-w-0">
               <Cell tone={i === position && i === steps.length ? 'fresh' : 'plain'} fly={i > 0 && i === position ? 'result' : undefined}>{show(value)}</Cell>
-              <span className="mt-1 block text-center font-mono text-xs text-muted">{i === 0 ? 'start' : i}</span>
+              <span className="mt-1 block text-center font-mono text-xs text-muted">{i === 0 ? t('start') : i}</span>
             </li>
           ))}
           {steps.slice(position).map((_, i) => (

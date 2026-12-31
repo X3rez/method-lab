@@ -5,6 +5,7 @@ import { cellClass, tones } from '@/components/valueCell'
 import { gsap, prefersReducedMotion, useGSAP } from '@/design/motion'
 import { changedCells } from '@/features/inspector/parts'
 import { cn } from '@/lib/cn'
+import { t, translate } from '@/i18n'
 import type { TraceMap } from './trace'
 
 const bigCell = cn(cellClass, 'h-14 text-xl max-md:h-12')
@@ -44,7 +45,7 @@ export function TraceStage({ trial, trace, language }: TraceStageProps) {
 
   return (
     <div ref={root} className="-mx-1">
-      <p className="mb-2 px-1 text-xs text-muted">{mutated ? 'Original array, before' : 'Original array'}</p>
+      <p className="mb-2 px-1 text-xs text-muted">{mutated ? t('Original array, before') : t('Original array')}</p>
       <ol className="flex">
         {input.map((value, index) => (
           <li key={index} style={column} className="px-1">
@@ -67,7 +68,7 @@ export function TraceStage({ trial, trace, language }: TraceStageProps) {
         ))}
         {notes.map((note, index) => note && (
           <span key={index} style={{ ...column, left: `${(index / input.length) * 100}%` }} className="absolute top-1.5 px-1 text-center text-xs text-muted">
-            {note}
+            {translate(note)}
           </span>
         ))}
       </div>
@@ -78,7 +79,7 @@ export function TraceStage({ trial, trace, language }: TraceStageProps) {
           </li>
         ))}
       </ol>
-      <p className={cn('mt-2 px-1 text-xs text-muted', !isList && 'text-center')}>{mutated ? 'The same array, after' : 'Returned'}</p>
+      <p className={cn('mt-2 px-1 text-xs text-muted', !isList && 'text-center')}>{mutated ? t('The same array, after') : t('Returned')}</p>
     </div>
   )
 }

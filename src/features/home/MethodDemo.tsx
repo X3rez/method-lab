@@ -6,6 +6,7 @@ import { tryMethod, type Trial } from '@/core/engine/trial'
 import type { LanguageDefinition } from '@/core/types'
 import { displayName } from '@/features/explorer/Behavior'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 import { mapTrace } from './trace'
 import { TraceStage } from './TraceStage'
 
@@ -36,7 +37,7 @@ export function MethodDemo({ language, onOpenTrial }: MethodDemoProps) {
 
   return (
     <div className="grid gap-x-10 gap-y-6 md:grid-cols-[9rem_minmax(0,1fr)] desk:grid-cols-[8rem_minmax(0,1fr)_28.5rem]">
-      <div role="group" aria-label="Method to run" className="grid grid-cols-3 content-start gap-1 md:grid-cols-1">
+      <div role="group" aria-label={t('Method to run')} className="grid grid-cols-3 content-start gap-1 md:grid-cols-1">
         {runs.map(({ trial: { method: option } }, index) => (
           <button
             key={option.id} type="button" onClick={() => setSelected(index)} aria-pressed={index === selected}
@@ -58,12 +59,12 @@ export function MethodDemo({ language, onOpenTrial }: MethodDemoProps) {
         <div aria-live="polite">
           <p className="min-h-12 text-lg text-pretty md:max-desk:min-h-0"><Prose>{method.content.what}</Prose></p>
           <p className={cn('mt-1 text-sm', result.mutated ? 'text-mutate' : 'text-muted')}>
-            {result.mutated ? 'The original array changed.' : 'The original array stayed the same.'}
+            {result.mutated ? t('The original array changed.') : t('The original array stayed the same.')}
           </p>
         </div>
         {/* Room for the longest program, so nothing below moves. */}
         <div className="min-h-40 max-md:min-h-46"><CodeBlock code={code} className="text-sm" /></div>
-        <Button variant="outline" className="self-start desk:mt-auto" onClick={() => onOpenTrial(trial)}>Try it with your own values</Button>
+        <Button variant="outline" className="self-start desk:mt-auto" onClick={() => onOpenTrial(trial)}>{t('Try it with your own values')}</Button>
       </div>
     </div>
   )

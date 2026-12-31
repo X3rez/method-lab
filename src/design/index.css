@@ -4,7 +4,8 @@
 
 /*
  * Color always carries meaning here:
- *   accent  selection, focus and Run
+ *   accent  surfaces: Run and the chosen option
+ *   mark    the same yellow as text or a line: focus, icons and markers
  *   fresh   a value the method produced
  *   mutate  a value the method changed in place
  */
@@ -18,6 +19,7 @@
   --color-ink: #e9ecea;
   --color-muted: #98a19d;
   --color-accent: #e8c547;
+  --color-mark: #e8c547;
   --color-on-accent: #1a1705;
   --color-fresh: #5bb8a6;
   --color-mutate: #f0715b;
@@ -47,6 +49,47 @@
   --breakpoint-desk: 75rem;
 }
 
+/* Dark is the default, so only the light theme needs its own values. */
+:root {
+  color-scheme: dark;
+  --syntax-keyword: #8fb0c9;
+  --syntax-string: #c5cf9f;
+  --syntax-value: #dcb491;
+  --syntax-call: #ffffff;
+  --syntax-name: #d3d9d6;
+  --syntax-mark: #98a19d;
+  --syntax-comment: #7f8985;
+  --selection: 26%;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --shadow-menu: 0 12px 32px rgb(0 0 0 / 0.5);
+  --shadow-dialog: 0 24px 64px rgb(0 0 0 / 0.6);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-ground: #f5f7f6;
+  --color-panel: #ffffff;
+  --color-raised: #e8edea;
+  --color-hover: #dfe5e2;
+  --color-line: #d5dcd8;
+  --color-edge: #7a8580;
+  --color-ink: #17201c;
+  --color-muted: #55605b;
+  --color-mark: #866300;
+  --color-fresh: #0c7461;
+  --color-mutate: #b8341d;
+  --syntax-keyword: #2a628c;
+  --syntax-string: #566414;
+  --syntax-value: #96490f;
+  --syntax-call: #000000;
+  --syntax-name: #28312d;
+  --syntax-mark: #5c6762;
+  --syntax-comment: #626d68;
+  --selection: 50%;
+  --backdrop: rgb(23 32 28 / 0.35);
+  --shadow-menu: 0 12px 32px rgb(23 32 28 / 0.16);
+  --shadow-dialog: 0 24px 64px rgb(23 32 28 / 0.24);
+}
+
 /*
  * One set of elements, four layouts:
  *   phone   a single column, with a Run bar fixed to the bottom
@@ -57,7 +100,7 @@
 @utility workspace {
   padding-bottom: var(--bar-height);
   --bar-height: calc(3.75rem + env(safe-area-inset-bottom));
-  --nav-width: 12.5rem;
+  --nav-width: 13.5rem;
   --methods-width: 15rem;
   --result-width: 20rem;
   transition: grid-template-columns 180ms ease-out;
@@ -108,7 +151,6 @@
     scrollbar-color: var(--color-line) transparent;
   }
   html {
-    color-scheme: dark;
     background: var(--color-ground);
   }
   body {
@@ -123,11 +165,11 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-mark);
     outline-offset: 2px;
   }
   ::selection {
-    background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    background: color-mix(in srgb, var(--color-accent) var(--selection), transparent);
   }
   code {
     font-family: var(--font-mono);
@@ -136,13 +178,13 @@
 
 /* Quiet syntax colors, so accent, fresh and mutate keep their meaning. */
 @layer components {
-  .syntax-keyword { color: #8fb0c9; }
-  .syntax-string { color: #c5cf9f; }
-  .syntax-value { color: #dcb491; }
-  .syntax-call { color: #ffffff; font-weight: 600; }
-  .syntax-name { color: #d3d9d6; }
-  .syntax-mark { color: #98a19d; }
-  .syntax-comment { color: #7f8985; }
+  .syntax-keyword { color: var(--syntax-keyword); }
+  .syntax-string { color: var(--syntax-string); }
+  .syntax-value { color: var(--syntax-value); }
+  .syntax-call { color: var(--syntax-call); font-weight: 600; }
+  .syntax-name { color: var(--syntax-name); }
+  .syntax-mark { color: var(--syntax-mark); }
+  .syntax-comment { color: var(--syntax-comment); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -56,7 +56,7 @@ export type LiteralKind = 'number' | 'string' | 'object' | 'primitive' | 'any'
 
 /** An editable part of a callback preset. */
 export type SlotDefinition =
-  | { id: string; label: string; kind: 'choice'; options: Derived<string[]>; initial: Derived<string> }
+  | { id: string; label: string; kind: 'choice'; options: Derived<string[]>; initial: Derived<string>; optionLabels?: Record<string, string> }
   | { id: string; label: string; kind: 'literal'; accepts: LiteralKind; initial: Derived<string> }
 
 export interface CallbackPreset {
@@ -137,6 +137,8 @@ export interface MethodDefinition {
   /** Static methods only, e.g. "Object". */
   owner?: string
   category: string
+  /** Its name in another locale. */
+  categoryLabel?: string
   syntax: string
   /** Whether it can change the value it is called on. */
   mutates: boolean

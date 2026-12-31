@@ -10,8 +10,9 @@ import { Playground } from '@/features/playground/Playground'
 import { addressOf, isSession, restoreState, toSession } from '@/features/playground/session'
 import { reduce } from '@/features/playground/state'
 import { Sidebar } from '@/features/sidebar/Sidebar'
-import { defaultLanguage } from '@/languages/registry'
+import { currentLanguage } from '@/languages/registry'
 import { isBoolean, load, save, useStoredState } from '@/lib/storage'
+import { t } from '@/i18n'
 import { addressOfRoute, readRoute } from './route'
 import { readAddress, useAddress } from './useAddress'
 
@@ -30,8 +31,10 @@ function FocusTitleAfterHome({ seenHome }: { seenHome: RefObject<boolean> }) {
 
 export function App() {
   const root = useRef<HTMLDivElement>(null)
-  const [state, dispatch] = useReducer(reduce, defaultLanguage, (language) =>
-    restoreState(language, load(`${language.id}:session`, isSession), readAddress()))
+  const [state, dispatch] = useReducer(reduce, null, () => {
+    const language = currentLanguage()
+    return restoreState(language, load(`${language.id}:session`, isSession), readAddress())
+  })
   const { language, method } = state
   const library = useLibrary(language)
   const progress = useProgress(language)
@@ -57,9 +60,9 @@ export function App() {
     dispatch({ type: 'try', source: language.format(operation.target), methodId: id, drafts })
   }
 
-  const names = (ids: string[]) => ids.map((id) => displayName(language.methods.find((candidate) => candidate.id === id)!))
+  const nameOf = (id: string) => displayName(language.methods.find((candidate) => candidate.id === id)!)
   const title = route.view === 'home' ? null
-    : route.view === 'compare' ? names(route.pair).join(' and ')
+    : route.view === 'compare' ? t('{a} and {b}', { a: nameOf(route.pair[0]), b: nameOf(route.pair[1]) })
     : route.view === 'challenges' ? language.challenges.find(({ id }) => id === route.challengeId)!.title
     : method ? displayName(method) : language.types.find(({ id }) => id === state.typeId)!.label
   useAddress(addressOfRoute(route) ?? addressOf(state), title, go)
@@ -114,7 +117,7 @@ export function App() {
             onClick={(event) => { event.preventDefault(); document.getElementById('page-title')?.focus() }}
             className="fixed top-2 left-2 z-50 -translate-y-16 rounded-sm bg-accent px-3 py-2 text-sm font-medium text-on-accent focus:translate-y-0"
           >
-            Skip to content
+            {t('Skip to content')}
           </a>
           <Sidebar
             collapsed={navCollapsed} onToggle={() => setNavCollapsed(!navCollapsed)}

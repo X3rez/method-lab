@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import type { LanguageDefinition } from '@/core/types'
 import { duration, enter, prefersReducedMotion, useGSAP } from '@/design/motion'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 import type { Run } from './state'
 
 interface RunBarProps {
@@ -29,15 +30,15 @@ export function RunBar({ run, language, stale, disabled, onRun }: RunBarProps) {
         onClick={() => document.getElementById('result')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
       >
         <span className="block text-xs text-muted">
-          {stale ? 'Changed. Press Run to update' : result.status === 'ok' ? 'Returned' : result.error.name}
+          {stale ? t('Changed. Press Run to update') : result.status === 'ok' ? t('Returned') : result.error.name}
         </span>
         <code ref={summary} className={cn('block truncate text-sm', stale ? 'text-muted' : result.status === 'ok' ? 'text-fresh' : 'text-mutate')}>
           {text}
         </code>
-        <span className="sr-only">. Go to the result</span>
+        <span className="sr-only">. {t('Go to the result')}</span>
       </button>
       <Button variant="primary" className="h-11 px-5 max-md:h-11" disabled={disabled} onClick={onRun}>
-        <Play aria-hidden fill="currentColor" /> Run
+        <Play aria-hidden fill="currentColor" /> {t('Run')}
       </Button>
     </div>
   )

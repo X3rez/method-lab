@@ -4,6 +4,7 @@ import { gsap, prefersReducedMotion, useGSAP } from '@/design/motion'
 import type { Run } from '@/features/playground/state'
 import { cn } from '@/lib/cn'
 import { useStoredState } from '@/lib/storage'
+import { t } from '@/i18n'
 import { InputRow } from './InputRow'
 import { createVisualization, narrate, summarize, type Visualization } from './model'
 import { Outcome } from './Outcome'
@@ -82,8 +83,8 @@ function Player({ visual, language, stale, speed, onSpeed }: PlayerProps) {
   return (
     <section data-part aria-labelledby="visualizer-title" className={cn('transition-opacity', stale && 'opacity-50')}>
       <div className="flex min-h-8 items-center justify-between gap-3 pb-2">
-        <h2 id="visualizer-title" className="text-sm font-medium">Step by step</h2>
-        {total > 0 && <span className="text-xs text-muted tabular-nums">Step {position} of {total}</span>}
+        <h2 id="visualizer-title" className="text-sm font-medium">{t('Step by step')}</h2>
+        {total > 0 && <span className="text-xs text-muted tabular-nums">{t('Step {position} of {total}', { position, total })}</span>}
       </div>
       <div className="@container rounded-md border bg-panel p-4">
         {total > 0 && <div ref={watched} className="mb-4"><Transport position={position} total={total} playing={playing} speed={speed} onToggle={toggle} onGoTo={goTo} onSpeed={onSpeed} /></div>}

@@ -7,7 +7,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-on-accent hover:bg-[#f2d463] active:bg-[#d9b638]',
+        primary: 'bg-accent text-on-accent [&_code]:text-inherit hover:bg-[#f2d463] active:bg-[#d9b638]',
         quiet: 'text-muted hover:bg-hover hover:text-ink data-[state=open]:bg-hover data-[state=open]:text-ink',
         outline: 'border border-edge text-ink hover:bg-hover',
       },

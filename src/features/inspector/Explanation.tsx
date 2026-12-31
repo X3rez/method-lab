@@ -5,6 +5,7 @@ import type { CodeExample, LanguageDefinition, MethodDefinition } from '@/core/t
 import { enter, useGSAP } from '@/design/motion'
 import { displayName } from '@/features/explorer/Behavior'
 import { comparable } from '@/features/shell/route'
+import { t } from '@/i18n'
 
 interface ExplanationProps {
   method: MethodDefinition
@@ -22,32 +23,32 @@ export function Explanation({ method, language, onSelect, onCompare }: Explanati
   useGSAP(() => enter(root.current), { scope: root, dependencies: [method.id] })
 
   return (
-    <section ref={root} aria-label={`About ${displayName(method)}`} className="space-y-5 p-5 max-md:p-4">
-      <Topic title="What problem does it solve?"><Prose>{content.problem}</Prose></Topic>
-      <Topic title="When to use it"><Points items={content.useWhen} /></Topic>
-      <Topic title="When to avoid it"><Points items={content.avoidWhen} /></Topic>
-      <Topic title="What it returns"><Prose>{content.returns}</Prose></Topic>
-      <Topic title="Does it change the original?"><Prose>{content.mutation}</Prose></Topic>
+    <section ref={root} aria-label={t('About {method}', { method: displayName(method) })} className="space-y-5 p-5 max-md:p-4">
+      <Topic title={t('What problem does it solve?')}><Prose>{content.problem}</Prose></Topic>
+      <Topic title={t('When to use it')}><Points items={content.useWhen} /></Topic>
+      <Topic title={t('When to avoid it')}><Points items={content.avoidWhen} /></Topic>
+      <Topic title={t('What it returns')}><Prose>{content.returns}</Prose></Topic>
+      <Topic title={t('Does it change the original?')}><Prose>{content.mutation}</Prose></Topic>
       {content.gotcha && (
-        <Topic title="Watch out"><p className="border-l-2 border-edge pl-3"><Prose>{content.gotcha}</Prose></p></Topic>
+        <Topic title={t('Watch out')}><p className="border-l-2 border-edge pl-3"><Prose>{content.gotcha}</Prose></p></Topic>
       )}
       <Example example={content.example} />
       {content.alternatives.length > 0 && (
-        <Topic title="Alternatives">
+        <Topic title={t('Alternatives')}>
           <ul className="space-y-1">
             {content.alternatives.map(({ methodId, note }) => {
               const other = language.methods.find(({ id }) => id === methodId)
               return other && (
                 <li key={methodId}>
-                  <button type="button" onClick={() => onSelect(methodId)} className="font-mono text-ink underline decoration-edge underline-offset-4 hover:decoration-accent max-md:py-2">
+                  <button type="button" onClick={() => onSelect(methodId)} className="font-mono text-ink underline decoration-edge underline-offset-4 hover:decoration-mark max-md:py-2">
                     {displayName(other)}
                   </button>{' '}<Prose>{note}</Prose>
-                  {other.typeId !== method.typeId && `. Opens ${language.types.find(({ id }) => id === other.typeId)?.label} with an example`}
+                  {other.typeId !== method.typeId && `. ${t('Opens {type} with an example', { type: language.types.find(({ id }) => id === other.typeId)!.label })}`}
                   {pairs.some(({ id }) => id === methodId) && (
                     <>
                       {'. '}
-                      <button type="button" onClick={() => onCompare(method.id, methodId)} className="underline decoration-edge underline-offset-4 hover:text-ink hover:decoration-accent max-md:py-2">
-                        Compare<span className="sr-only"> with {displayName(other)}</span>
+                      <button type="button" onClick={() => onCompare(method.id, methodId)} className="underline decoration-edge underline-offset-4 hover:text-ink hover:decoration-mark max-md:py-2">
+                        {t('Compare')}<span className="sr-only"> {t('with {method}', { method: displayName(other) })}</span>
                       </button>
                     </>
                   )}
@@ -63,11 +64,11 @@ export function Explanation({ method, language, onSelect, onCompare }: Explanati
 
 export function Example({ example }: { example: CodeExample }) {
   return (
-    <Topic title="Practical example">
+    <Topic title={t('Practical example')}>
       <p className="mb-2">{example.caption}</p>
       <div className="rounded-sm border bg-panel">
         <CodeBlock code={example.code} className="p-3 text-sm leading-5" />
-        <pre aria-label="Output" className="border-t px-3 py-2 font-mono text-sm break-words whitespace-pre-wrap text-ink">{example.output.join('\n')}</pre>
+        <pre aria-label={t('Output')} className="border-t px-3 py-2 font-mono text-sm break-words whitespace-pre-wrap text-ink">{example.output.join('\n')}</pre>
       </div>
     </Topic>
   )

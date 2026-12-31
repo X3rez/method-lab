@@ -3,16 +3,17 @@ import { useEffect, useRef } from 'react'
 import { cellClass, tones } from '@/components/valueCell'
 import { duration, gsap, prefersReducedMotion, useGSAP } from '@/design/motion'
 import { cn } from '@/lib/cn'
+import { msg, t, translate } from '@/i18n'
 import { statusAt, type CellStatus, type Visualization } from './model'
 import { Lane } from './Lane'
 
 const looks: Record<CellStatus, { className: string; note: string }> = {
-  waiting: { className: tones.plain, note: 'not visited yet' },
-  passed: { className: tones.fresh, note: 'passed' },
-  failed: { className: 'border-line bg-ground text-muted', note: 'did not pass' },
-  done: { className: tones.plain, note: 'visited' },
-  start: { className: 'border-accent/60 bg-accent/10', note: 'starting value' },
-  skipped: { className: 'border-dashed border-edge bg-ground text-muted', note: 'never checked' },
+  waiting: { className: tones.plain, note: msg('not visited yet') },
+  passed: { className: tones.fresh, note: msg('passed') },
+  failed: { className: 'border-line bg-ground text-muted', note: msg('did not pass') },
+  done: { className: tones.plain, note: msg('visited') },
+  start: { className: 'border-mark/60 bg-accent/10', note: msg('starting value') },
+  skipped: { className: 'border-dashed border-edge bg-ground text-muted', note: msg('never checked') },
 }
 
 interface InputRowProps {
@@ -56,7 +57,7 @@ export function InputRow({ visual, position, show, revealDelay }: InputRowProps)
   }, [])
 
   return (
-    <Lane title="Original array">
+    <Lane title={t('Original array')}>
       <div ref={row} className="relative">
         <ol className="flex flex-wrap gap-x-2 gap-y-2">
           {visual.input.map((value, index) => {
@@ -71,14 +72,14 @@ export function InputRow({ visual, position, show, revealDelay }: InputRowProps)
                   {status === 'passed' && <Check key="pass" data-verdict={isCurrent || undefined} className="size-3 text-fresh" />}
                   {status === 'failed' && <X key="fail" data-verdict={isCurrent || undefined} className="size-3" />}
                 </span>
-                <span className="sr-only">{looks[status].note}</span>
+                <span className="sr-only">{translate(looks[status].note)}</span>
               </li>
             )
           })}
-          {hidden > 0 && <li className="self-center pb-5 text-sm text-muted">and {hidden} more</li>}
+          {hidden > 0 && <li className="self-center pb-5 text-sm text-muted">{t('and {count} more', { count: hidden })}</li>}
         </ol>
         <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
-          <rect ref={frame} x="0" y="0" width="0" height="0" rx="6" fill="none" stroke="var(--color-accent)" strokeWidth="2" opacity="0" />
+          <rect ref={frame} x="0" y="0" width="0" height="0" rx="6" fill="none" stroke="var(--color-mark)" strokeWidth="2" opacity="0" />
         </svg>
       </div>
     </Lane>

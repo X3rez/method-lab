@@ -2,6 +2,7 @@ import type {
   CallbackParam, CallbackPreset, Derived, LanguageDefinition, LiteralKind,
   MethodDefinition, ParamDefinition, ResolvedArgument,
 } from '../types'
+import { t } from '@/i18n'
 
 /** What the user has typed or picked for one parameter. */
 export type ArgumentDraft =
@@ -66,13 +67,13 @@ export function draftsStillSuit(method: MethodDefinition, drafts: ArgumentDrafts
 }
 
 function rejectKind(value: unknown, accepts: LiteralKind): string | null {
-  if (accepts === 'number' && typeof value !== 'number') return 'Use a number, like 2'
-  if (accepts === 'string' && typeof value !== 'string') return 'Use text in quotes, like "a"'
+  if (accepts === 'number' && typeof value !== 'number') return t('Use a number, like 2')
+  if (accepts === 'string' && typeof value !== 'string') return t('Use text in quotes, like "a"')
   if (accepts === 'object' && (typeof value !== 'object' || value === null || Array.isArray(value))) {
-    return 'Use an object, like { a: 1 }'
+    return t('Use an object, like { a: 1 }')
   }
   if (accepts === 'primitive' && typeof value === 'object' && value !== null) {
-    return 'Use a single value, not an array or object'
+    return t('Use a single value, not an array or object')
   }
   return null
 }
@@ -82,9 +83,9 @@ function readLiterals(
 ): { values: unknown[] } | { error: string } {
   const parsed = language.parseList(source)
   if (!parsed.ok) {
-    return { error: parsed.error.reason === 'empty' ? 'Enter a value' : parsed.error.message }
+    return { error: parsed.error.reason === 'empty' ? t('Enter a value') : parsed.error.message }
   }
-  if (!list && parsed.values.length > 1) return { error: 'Enter only one value' }
+  if (!list && parsed.values.length > 1) return { error: t('Enter only one value') }
   for (const value of parsed.values) {
     const error = rejectKind(value, accepts)
     if (error) return { error }
@@ -114,12 +115,12 @@ export function resolveArguments(
       const { max } = param
       if ('error' in read) errors[param.id] = read.error
       else if (max !== undefined && read.values.some((value) => Number(value) > max)) {
-        errors[param.id] = `MethodLab stops at ${max} to keep the result readable. JavaScript allows more`
+        errors[param.id] = t('MethodLab stops at {max} to keep the result readable. JavaScript allows more', { max })
       } else args.push(...read.values.map((value) => ({ kind: 'literal' as const, value })))
     } else if (param.kind === 'callback' && draft.kind === 'callback') {
       const preset = presetsFor(param, target).find(({ id }) => id === draft.presetId)
       if (!preset) {
-        errors[param.id] = 'Choose a callback'
+        errors[param.id] = t('Choose a callback')
         continue
       }
       const values: Record<string, unknown> = {}
@@ -127,7 +128,7 @@ export function resolveArguments(
         const source = draft.slots[slot.id] ?? ''
         if (slot.kind === 'choice') {
           if (derive(slot.options, target).includes(source)) values[slot.id] = source
-          else errors[`${param.id}.${slot.id}`] = 'Choose an option'
+          else errors[`${param.id}.${slot.id}`] = t('Choose an option')
           continue
         }
         const read = readLiterals(language, source, slot.accepts, false)

@@ -12,6 +12,7 @@ import { Outcome } from '@/features/inspector/Outcome'
 import { Page } from '@/features/shell/Page'
 import { comparable } from '@/features/shell/route'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 import { factsOf, lookUp, partnerFor } from './compare'
 
 type Pair = [string, string]
@@ -31,10 +32,10 @@ export function CompareView({ language, pair, onChange, onOpenTrial }: CompareVi
   const types = language.types.filter(({ id }) => methods.some(({ typeId }) => typeId === id))
 
   return (
-    <Page asideLabel="Often confused" aside={<Suggestions language={language} pair={pair} onChange={onChange} />}>
-      <h1 id="page-title" tabIndex={-1} className="text-xl font-semibold tracking-tight outline-none">Compare two methods</h1>
+    <Page asideLabel={t('Often confused')} aside={<Suggestions language={language} pair={pair} onChange={onChange} />}>
+      <h1 id="page-title" tabIndex={-1} className="text-xl font-semibold tracking-tight outline-none">{t('Compare two methods')}</h1>
       <div className="flex flex-wrap items-end gap-3">
-        <Picker label="First method" value={a.id} onChange={(id) => onChange([id, partnerFor(language, methods.find((method) => method.id === id)!, b)])}>
+        <Picker label={t('First method')} value={a.id} onChange={(id) => onChange([id, partnerFor(language, methods.find((method) => method.id === id)!, b)])}>
           {types.map((type) => (
             <SelectGroup key={type.id}>
               <SelectLabel>{type.label}</SelectLabel>
@@ -44,7 +45,7 @@ export function CompareView({ language, pair, onChange, onOpenTrial }: CompareVi
             </SelectGroup>
           ))}
         </Picker>
-        <Picker label="Second method" value={b.id} onChange={(id) => onChange([a.id, id])}>
+        <Picker label={t('Second method')} value={b.id} onChange={(id) => onChange([a.id, id])}>
           {sameType.filter(({ id }) => id !== a.id).map((method) => (
             <SelectItem key={method.id} value={method.id} className="font-mono">{displayName(method)}</SelectItem>
           ))}
@@ -84,7 +85,7 @@ function Comparison({ language, methods, onOpenTrial }: ComparisonProps) {
 
   const parsed = language.parse(source)
   const error = !parsed.ok ? parsed.error.message
-    : parsed.typeId !== type.id ? `Both methods need ${/^[aeiou]/i.test(type.label) ? 'an' : 'a'} ${type.label.toLowerCase()}` : null
+    : parsed.typeId !== type.id ? t('Both methods need a value of type {type}', { type: type.label }) : null
   const trials = useMemo(() => {
     if (error || !parsed.ok) return null
     const [first, second] = methods.map((method, i) => tryMethod(language, method, parsed.value, args[i]))
@@ -104,7 +105,7 @@ function Comparison({ language, methods, onOpenTrial }: ComparisonProps) {
       {difference && <p data-part className="max-w-[65ch] text-lg text-pretty"><Prose>{difference}</Prose></p>}
 
       <div data-part>
-        <label htmlFor={id} className="mb-1 block text-sm font-medium">Value for both</label>
+        <label htmlFor={id} className="mb-1 block text-sm font-medium">{t('Value for both')}</label>
         <Input
           id={id} value={source} onChange={(event) => setSource(event.target.value)}
           aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
@@ -125,12 +126,12 @@ function Comparison({ language, methods, onOpenTrial }: ComparisonProps) {
                 <div className="min-w-0 rounded-md border bg-panel p-3"><CodeBlock code={trial.code} className="text-sm" /></div>
                 <Outcome result={trial.result} language={language} />
                 <div>
-                  <h3 className="mb-1 text-sm font-medium">When to use it</h3>
+                  <h3 className="mb-1 text-sm font-medium">{t('When to use it')}</h3>
                   <ul className="space-y-1 text-sm text-muted">
                     {trial.method.content.useWhen.map((item) => <li key={item}><Prose>{item}</Prose></li>)}
                   </ul>
                 </div>
-                <Button variant="outline" className="justify-self-start" onClick={() => onOpenTrial(trial)}>Open in the playground</Button>
+                <Button variant="outline" className="justify-self-start" onClick={() => onOpenTrial(trial)}>{t('Open in the playground')}</Button>
               </article>
             ))}
           </div>
@@ -149,7 +150,7 @@ function inline(language: LanguageDefinition, source: string) {
 function Facts({ language, trials }: { language: LanguageDefinition; trials: [Trial, Trial] }) {
   return (
     <table data-part className="w-full table-fixed border-y text-left text-sm">
-      <caption className="sr-only">Differences at a glance</caption>
+      <caption className="sr-only">{t('Differences at a glance')}</caption>
       <thead>
         <tr className="border-b">
           <td className="w-[27%] py-2" />
@@ -179,7 +180,7 @@ function Suggestions({ language, pair, onChange }: { language: LanguageDefinitio
   const nameOf = (id: string) => displayName(language.methods.find((method) => method.id === id)!)
   return (
     <>
-      <h2 className="text-sm font-medium">Often confused</h2>
+      <h2 className="text-sm font-medium">{t('Often confused')}</h2>
       {language.types.map((type) => {
         const pairs = language.comparisons.filter(({ methodIds }) => methodIds[0].startsWith(`${type.id}.`))
         return pairs.length > 0 && (
@@ -197,7 +198,7 @@ function Suggestions({ language, pair, onChange }: { language: LanguageDefinitio
                         isOpen ? 'bg-raised text-ink' : 'text-muted hover:bg-panel hover:text-ink',
                       )}
                     >
-                      <span><code>{nameOf(methodIds[0])}</code> and <code>{nameOf(methodIds[1])}</code></span>
+                      <span><code>{nameOf(methodIds[0])}</code> {t('and')} <code>{nameOf(methodIds[1])}</code></span>
                     </button>
                   </li>
                 )

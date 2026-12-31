@@ -5,6 +5,7 @@ import { ResultPanel } from '@/features/inspector/ResultPanel'
 import type { Library } from '@/features/library/useLibrary'
 import { Visualizer } from '@/features/visualizers/Visualizer'
 import { cn } from '@/lib/cn'
+import { t } from '@/i18n'
 import { InputPanel } from './InputPanel'
 import { MethodStage } from './MethodStage'
 import { RunBar } from './RunBar'
@@ -64,7 +65,7 @@ export function Playground({ state, dispatch, library, onSelect, onCompare, meth
             {run && <Visualizer run={run} language={language} stale={stale} />}
           </MethodStage>
           <aside
-            id="inspector" data-enter aria-label="Result and explanation" inert={disabled}
+            id="inspector" data-enter aria-label={t('Result and explanation')} inert={disabled}
             className={cn('relative min-w-0 transition-opacity md:[grid-area:result] lg:overflow-y-auto lg:border-l', disabled && 'opacity-40')}
           >
             {run && <ResultPanel run={run} language={language} stale={stale} />}
