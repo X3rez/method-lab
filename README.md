@@ -90,3 +90,7 @@ There is no account and no server. Favorites, progress and settings stay in your
 React, TypeScript, Vite, Tailwind CSS, GSAP, CodeMirror, Radix UI and Vitest.
 
 To learn how it works inside or add a method, read [Working on MethodLab](docs/development.md).
+
+## License
+
+[MIT](LICENSE)

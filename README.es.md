@@ -90,3 +90,7 @@ No hay cuentas ni servidor. Los favoritos, el progreso y los ajustes se quedan e
 React, TypeScript, Vite, Tailwind CSS, GSAP, CodeMirror, Radix UI y Vitest.
 
 Para saber cómo funciona por dentro o agregar un método, lee [Working on MethodLab](docs/development.md) (en inglés).
+
+## Licencia
+
+[MIT](LICENSE)
