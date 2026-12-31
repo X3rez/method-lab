@@ -185,7 +185,7 @@ export const expandPresets: CallbackPreset[] = [
   },
   {
     id: 'with-calculation',
-    label: 'Add a calculated number after each',
+    label: 'Insert a calculation',
     roles: ['element'],
     slots: [
       operatorSlot(['*', '+', '-', '/'], '*'),

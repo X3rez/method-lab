@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch'
 import { applyCompanions, derive, draftForPreset, presetsFor, type ArgumentDraft, type ArgumentDrafts } from '@/core/engine/arguments'
 import type { CallbackParam, CallbackPreset, ParamDefinition } from '@/core/types'
 import { t } from '@/i18n'
+import { cn } from '@/lib/cn'
 
 interface ArgumentControlsProps {
   params: ParamDefinition[]
@@ -97,24 +98,28 @@ function CallbackControls({ param, draft, target, errors, onChange }: CallbackCo
           </Select>
         )}
       </Field>
-      {preset?.slots.map((slot) => (
-        <Field key={`${preset.id}.${slot.id}`} label={slot.label} error={errors[`${param.id}.${slot.id}`]} className="min-w-24 flex-1">
-          {(field) =>
-            slot.kind === 'literal' ? (
-              <Input {...field} value={draft.slots[slot.id] ?? ''} onChange={(e) => setSlot(slot.id, e.target.value)} />
-            ) : (
-              <Select value={draft.slots[slot.id]} onValueChange={(value) => setSlot(slot.id, value)}>
-                <SelectTrigger {...field} className="font-mono" />
-                <SelectContent>
-                  {derive(slot.options, target).map((option) => (
-                    <SelectItem key={option} value={option} className="font-mono">{slot.optionLabels?.[option] ?? option}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )
-          }
-        </Field>
-      ))}
+      {preset?.slots.map((slot) => {
+        // Options are code, such as an operator or a property, unless they have a label to read.
+        const words = slot.kind === 'choice' && !!slot.optionLabels
+        return (
+          <Field key={`${preset.id}.${slot.id}`} label={slot.label} error={errors[`${param.id}.${slot.id}`]} className={cn('flex-1', words ? 'min-w-34' : 'min-w-24')}>
+            {(field) =>
+              slot.kind === 'literal' ? (
+                <Input {...field} value={draft.slots[slot.id] ?? ''} onChange={(e) => setSlot(slot.id, e.target.value)} />
+              ) : (
+                <Select value={draft.slots[slot.id]} onValueChange={(value) => setSlot(slot.id, value)}>
+                  <SelectTrigger {...field} className={cn(!words && 'font-mono')} />
+                  <SelectContent>
+                    {derive(slot.options, target).map((option) => (
+                      <SelectItem key={option} value={option} className={cn(!words && 'font-mono')}>{slot.optionLabels?.[option] ?? option}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )
+            }
+          </Field>
+        )
+      })}
     </div>
   )
 }

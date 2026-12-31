@@ -104,7 +104,7 @@ export const phrases: Record<string, string> = {
   'Take one property': 'Tomar una propiedad',
   'Pair with its index': 'Emparejar con su índice',
   'Open each inner array': 'Abrir cada array interior',
-  'Add a calculated number after each': 'Agregar un número calculado después de cada uno',
+  'Insert a calculation': 'Intercalar un cálculo',
   'Repeat each element': 'Repetir cada elemento',
   'Log each element': 'Registrar cada elemento',
   'Log each index and element': 'Registrar cada índice y elemento',
